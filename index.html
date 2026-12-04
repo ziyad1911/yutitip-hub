@@ -1,0 +1,2448 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+  <title>Yutitip (yutitip.id) — Hybrid Managed Escrow Jastip PWA Hub Bandung</title>
+  <meta name="description" content="Platform jastip eksklusif running, padel, K-Pop/Anime, sneakers, dan proxy ticket dengan Flight-Locked Escrow & O2O Green Drop-Point Bandung." />
+  <meta name="theme-color" content="#A3D95B" />
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <link rel="stylesheet" href="tailwind.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#111111" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Yutitip" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+
+  <!-- Lucide Icons CDN -->
+  <script src="vendor/lucide.min.js"></script>
+
+  
+
+  <style>
+    /* Custom scrollbar & smooth transitions */
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .bento-shadow {
+      box-shadow: 0 10px 30px -10px rgba(17, 17, 17, 0.06);
+    }
+    .indigo-glow {
+      box-shadow: 0 16px 36px -10px rgba(91, 92, 230, 0.35);
+    }
+    .lime-glow {
+      box-shadow: 0 14px 30px -8px rgba(163, 217, 91, 0.45);
+    }
+    @keyframes scan-line {
+      0%, 100% { top: 15%; }
+      50% { top: 82%; }
+    }
+    .animate-scan {
+      animation: scan-line 2.4s ease-in-out infinite;
+    }
+    .otp-input:focus {
+      border-color: #111111;
+      box-shadow: 0 0 0 3px rgba(163, 217, 91, 0.45);
+    }
+  </style>
+</head>
+<body id="app-body" class="bg-[#F7F8F5] text-[#111111] antialiased selection:bg-[#A3D95B] selection:text-[#111111]">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR (STATEFUL AUTH + DUAL-PERSONA SWITCHER)            -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 border-b border-black/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button onclick="navigateView('home')" class="flex items-center gap-2.5 text-left group">
+        <div id="brand-badge" class="w-10 h-10 rounded-2xl bg-[#111111] text-[#A3D95B] font-black text-xl flex items-center justify-center transition-colors duration-300 shadow-sm">
+          Y
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-lg tracking-tight">yutitip.id</span>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">PWA</span>
+          </div>
+          <p class="text-[11px] text-neutral-500 font-medium hidden sm:block">Hybrid Managed Escrow • Hub Bandung</p>
+        </div>
+      </button>
+
+      <!-- Center Navigation Links -->
+      <nav id="public-nav-links" class="hidden lg:flex items-center gap-6 text-xs font-semibold text-neutral-600">
+        <button onclick="navigateView('home'); scrollToSection('catalog-section')" class="hover:text-black transition">Katalog & Bea Cukai</button>
+        <button onclick="navigateView('home'); scrollToSection('calculator-section')" class="hover:text-black transition">Kalkulator Escrow & FX</button>
+        <button onclick="navigateView('home'); scrollToSection('compliance-section')" class="hover:text-black transition">UU PDP & Escrow BI</button>
+      </nav>
+
+      <!-- Right Controls: Persona Switcher + Auth / User Profile -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Dual-Persona Switcher -->
+        <div class="bg-neutral-100 p-1 rounded-full flex items-center border border-neutral-200/80">
+          <button
+            id="btn-mode-shopper"
+            onclick="switchPersona('shopper')"
+            class="px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 bg-[#A3D95B] text-[#111111] shadow-xs"
+          >
+            <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Shopper</span>
+          </button>
+          <button
+            id="btn-mode-jastiper"
+            onclick="switchPersona('jastiper')"
+            class="px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 text-neutral-600 hover:text-black"
+          >
+            <i data-lucide="plane" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Jastiper</span>
+          </button>
+        </div>
+
+        <!-- Guest Auth Buttons -->
+        <div id="guest-auth-controls" class="flex items-center gap-2">
+          <button
+            onclick="navigateView('login')"
+            class="px-3.5 py-2 rounded-full text-xs font-bold text-[#111111] bg-white border border-neutral-200 hover:border-black transition"
+          >
+            Masuk
+          </button>
+          <button
+            onclick="navigateView('register')"
+            class="px-4 py-2 rounded-full text-xs font-extrabold bg-[#111111] hover:bg-neutral-800 text-white transition flex items-center gap-1.5"
+          >
+            <span>Daftar e-KYC</span>
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#A3D95B]"></i>
+          </button>
+        </div>
+
+        <!-- Authenticated User Menu -->
+        <div id="user-auth-controls" class="hidden items-center gap-2">
+          <button
+            onclick="openActiveWorkspace()"
+            id="btn-open-workspace"
+            class="px-3.5 py-2 rounded-full text-xs font-extrabold bg-[#A3D95B] text-[#111111] hover:bg-[#92C94A] transition flex items-center gap-1.5"
+          >
+            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+            <span id="header-workspace-label">App Saya</span>
+          </button>
+          <button
+            onclick="navigateView('profile')"
+            class="flex items-center gap-2 bg-white border border-neutral-200 px-2.5 py-1.5 rounded-full hover:border-black transition"
+            title="Profil & Verifikasi e-KYC"
+          >
+            <div id="header-user-avatar" class="w-6 h-6 rounded-full bg-[#111111] text-[#A3D95B] text-[11px] font-black flex items-center justify-center">
+              U
+            </div>
+            <span id="header-user-name" class="text-xs font-bold max-w-[90px] truncate hidden md:inline">User</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-500" title="e-KYC Verified"></span>
+          </button>
+          <button
+            onclick="logoutUser()"
+            class="p-2 rounded-full bg-neutral-100 hover:bg-rose-100 text-neutral-600 hover:text-rose-700 transition"
+            title="Keluar"
+          >
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: PUBLIC LANDING & MARKETPLACE VIEW                             -->
+  <!-- ===================================================================== -->
+  <main id="view-home" class="app-view">
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden pt-8 pb-14 lg:pt-12 lg:pb-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- SHOPPER HERO VIEW -->
+        <div id="hero-shopper" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 bg-[#111111] text-white text-xs font-bold px-3.5 py-1.5 rounded-full">
+                <i data-lucide="shield-check" class="w-4 h-4 text-[#A3D95B]"></i>
+                Zero-Scam Flight-Locked Escrow
+              </span>
+              <span class="inline-flex items-center gap-1.5 bg-[#A3D95B]/35 text-[#111111] text-xs font-bold px-3.5 py-1.5 rounded-full">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                O2O Green Drop-Point Bandung
+              </span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-[1.12] text-[#111111]">
+              Titip Gear Lari, Padel & Fandom Luar Negeri <span class="underline decoration-[#A3D95B] decoration-8 underline-offset-4">Tanpa Was-Was</span>.
+            </h1>
+
+            <p class="text-sm sm:text-base text-neutral-600 max-w-2xl leading-relaxed">
+              Dana Anda dikunci aman di rekening bersama PJP berlisensi Bank Indonesia sampai Jastiper terverifikasi biometrik mengunggah <strong>Struk Kasir Asli + Video Live Geotag (QC-3)</strong>. Ambil langsung di <strong>GOR Saparua / Gasibu / Dago-Riau</strong> dan hemat Rp 10.000!
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button onclick="scrollToSection('catalog-section')" class="inline-flex items-center gap-2 bg-[#A3D95B] hover:bg-[#92C94A] text-[#111111] font-extrabold text-sm px-6 py-3.5 rounded-full lime-glow transition active:scale-95">
+                <span>Jelajahi Slot Penerbangan</span>
+                <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+              </button>
+              <button onclick="openBountyModal()" class="inline-flex items-center gap-2 bg-[#111111] hover:bg-neutral-800 text-white font-bold text-sm px-6 py-3.5 rounded-full transition active:scale-95">
+                <i data-lucide="sparkles" class="w-4 h-4 text-[#A3D95B]"></i>
+                <span>Post Bounty Request 24/7</span>
+              </button>
+            </div>
+
+            <!-- Trust Metrics Bar -->
+            <div class="grid grid-cols-3 gap-3 pt-3 max-w-xl">
+              <div class="bg-white rounded-2xl p-3.5 border border-black/5 bento-shadow">
+                <p class="text-lg sm:text-xl font-black text-[#111111]">+1,5%</p>
+                <p class="text-[11px] text-neutral-500 font-medium">Kurs Tengah BI Transparan</p>
+              </div>
+              <div class="bg-white rounded-2xl p-3.5 border border-black/5 bento-shadow">
+                <p class="text-lg sm:text-xl font-black text-[#111111]">&lt; 90m</p>
+                <p class="text-[11px] text-neutral-500 font-medium">SLA Verifikasi Struk QC-3</p>
+              </div>
+              <div class="bg-white rounded-2xl p-3.5 border border-black/5 bento-shadow">
+                <p class="text-lg sm:text-xl font-black text-emerald-700">-Rp 15rb</p>
+                <p class="text-[11px] text-neutral-500 font-medium">Drop-Point + Pouch Credit</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shopper Mobile PWA Card -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="w-full max-w-[390px] bg-white rounded-[32px] p-5 border border-black/5 bento-shadow space-y-4">
+              <div class="bg-[#A3D95B] rounded-[24px] p-5 relative overflow-hidden">
+                <span class="inline-flex items-center gap-1 bg-[#111111] text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
+                  <i data-lucide="shield" class="w-3 h-3 text-[#A3D95B]"></i> Zero-Scam Escrow
+                </span>
+                <h2 class="text-lg font-extrabold text-[#111111] mt-2.5 leading-snug">
+                  Hemat s.d. 25% + Diskon Rp 10rb Drop-Point Bandung
+                </h2>
+                <p class="text-xs text-[#111111]/80 mt-1">
+                  Tokyo • Seoul • Singapore • Bangkok → Hub Bandung
+                </p>
+                <div class="mt-3.5 flex items-center gap-2">
+                  <button onclick="openBountyModal()" class="inline-flex items-center gap-1.5 bg-[#111111] text-white text-xs font-bold px-4 py-2 rounded-full">
+                    <span>Post Bounty</span>
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-[#A3D95B]"></i>
+                  </button>
+                  <button onclick="navigateView('register')" class="inline-flex items-center gap-1 bg-white/85 text-[#111111] text-xs font-extrabold px-3.5 py-2 rounded-full">
+                    <span>Daftar Akun</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick Demo Login Card -->
+              <div class="bg-[#F7F8F5] rounded-[22px] p-4 border border-black/5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold text-[#111111]">Akses Instan Akun Demo Terverifikasi</span>
+                  <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">e-KYC OK</span>
+                </div>
+                <p class="text-[11px] text-neutral-500">
+                  Coba langsung alur transaksi Escrow, Drop-Point Bandung, atau Bento Dashboard Jastiper:
+                </p>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button onclick="quickDemoLogin('SHOPPER')" class="py-2 px-3 rounded-xl bg-[#111111] text-white text-[11px] font-bold hover:bg-neutral-800 transition">
+                    Masuk sbg Shopper
+                  </button>
+                  <button onclick="quickDemoLogin('JASTIPER')" class="py-2 px-3 rounded-xl bg-[#5B5CE6] text-white text-[11px] font-bold hover:bg-[#4748C9] transition">
+                    Masuk sbg Jastiper
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- JASTIPER HERO VIEW -->
+        <div id="hero-jastiper" class="hidden grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 bg-[#5B5CE6] text-white text-xs font-bold px-3.5 py-1.5 rounded-full">
+                <i data-lucide="award" class="w-4 h-4"></i>
+                Promo 90 Hari: 0% Komisi Jastiper!
+              </span>
+              <span class="inline-flex items-center gap-1.5 bg-indigo-100 text-[#5B5CE6] text-xs font-bold px-3.5 py-1.5 rounded-full">
+                <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                Traveler & Resident Student JP/KR/SG
+              </span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-[1.12] text-[#18181B]">
+              Monetisasi Sisa Bagasi & Waktu Belanjamu dengan <span class="text-[#5B5CE6]">Dana Terkunci di Muka</span>.
+            </h1>
+
+            <p class="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
+              Setiap pesanan sudah lunas di rekening Escrow sebelum Anda melangkah ke toko. Cairkan hasil jastip ke <strong>Bank Lokal (BI-FAST), E-Wallet, atau Wise / Rekening Jepang-Korea-SG</strong>.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button onclick="navigateView('register', 'JASTIPER')" class="inline-flex items-center gap-2 bg-[#5B5CE6] hover:bg-[#4748C9] text-white font-extrabold text-sm px-6 py-3.5 rounded-full indigo-glow transition active:scale-95">
+                <span>Daftar & Verifikasi Biometrik Jastiper</span>
+                <i data-lucide="scan-face" class="w-4 h-4"></i>
+              </button>
+              <button onclick="quickDemoLogin('JASTIPER')" class="inline-flex items-center gap-2 bg-[#18181B] hover:bg-zinc-800 text-white font-bold text-sm px-6 py-3.5 rounded-full transition">
+                <span>Buka Demo Bento Workspace</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="bg-[#5B5CE6] text-white rounded-[28px] p-6 indigo-glow space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-indigo-100">Simulasi Slot Penerbangan Tokyo → BDG</span>
+                <span class="text-[11px] font-bold bg-white/20 px-3 py-1 rounded-full">e-KYC Biometric Verified</span>
+              </div>
+              <div>
+                <p class="text-xs text-indigo-100">Potensi Dana Terkunci (6 Slot Running/Sneakers)</p>
+                <p class="text-3xl font-black tracking-tight mt-1">Rp 18.450.000</p>
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                <div class="bg-white/10 rounded-2xl p-3">
+                  <p class="text-[11px] text-indigo-100">Komisi Promo 90 Hari</p>
+                  <p class="text-lg font-extrabold">0% (Gratis)</p>
+                </div>
+                <div class="bg-white/10 rounded-2xl p-3">
+                  <p class="text-[11px] text-indigo-100">Multi-Rail Payout</p>
+                  <p class="text-lg font-extrabold">IDR / JPY / Wise</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Catalog & Customs Quota Section -->
+    <section id="catalog-section" class="py-12 border-t border-black/5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
+              Kepatuhan Kepabeanan Real-Time
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight mt-2">
+              Katalog Slot Penerbangan & Kuota Bea Cukai
+            </h2>
+            <p class="text-xs sm:text-sm text-neutral-600 mt-1">
+              Setiap penerbangan dibatasi ketat <strong>maksimal 6–8 item sejenis</strong> (<em>personal use</em>) dengan <em>row-level locking</em> anti-overbooking.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-filters">
+            <button onclick="filterCatalog('ALL')" data-cat="ALL" class="cat-pill px-4 py-2 rounded-full text-xs font-bold bg-[#111111] text-white transition shrink-0">
+              ✨ Semua
+            </button>
+            <button onclick="filterCatalog('RUNNING_PADEL')" data-cat="RUNNING_PADEL" class="cat-pill px-4 py-2 rounded-full text-xs font-bold bg-white text-[#111111] border border-neutral-200 hover:border-black transition shrink-0">
+              👟 Running & Padel
+            </button>
+            <button onclick="filterCatalog('KPOP_ANIME')" data-cat="KPOP_ANIME" class="cat-pill px-4 py-2 rounded-full text-xs font-bold bg-white text-[#111111] border border-neutral-200 hover:border-black transition shrink-0">
+              🎤 K-Pop & Anime
+            </button>
+            <button onclick="filterCatalog('PROXY_TICKETING')" data-cat="PROXY_TICKETING" class="cat-pill px-4 py-2 rounded-full text-xs font-bold bg-white text-[#111111] border border-neutral-200 hover:border-black transition shrink-0">
+              🎟️ Proxy Ticket
+            </button>
+          </div>
+        </div>
+
+        <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Escrow & FX Calculator Section -->
+    <section id="calculator-section" class="py-14 bg-white border-y border-black/5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-8">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#5B5CE6] bg-indigo-50 px-3 py-1 rounded-full">
+            Transparansi Finansial Immutable
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight mt-2">
+            Kalkulator Live Escrow, Kurs BI & Dual-Side Fee
+          </h2>
+          <p class="text-xs sm:text-sm text-neutral-600 mt-1">
+            Simulasikan rincian tagihan Shopper maupun pendapatan bersih Jastiper secara real-time dengan proteksi <strong>FX Buffer +1,5%</strong>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 bg-[#F7F8F5] rounded-[28px] p-6 border border-black/5 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold mb-1.5">Mata Uang Asal</label>
+                <select id="calc-currency" onchange="recalculateEscrow()" class="w-full bg-white border border-neutral-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#111111]">
+                  <option value="JPY">JPY (¥ Jepang — Rp 105,5)</option>
+                  <option value="KRW">KRW (₩ Korea — Rp 11,6)</option>
+                  <option value="SGD">SGD (S$ Singapura — Rp 11.950)</option>
+                  <option value="THB">THB (฿ Thailand — Rp 465)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1.5">Harga Satuan Asing</label>
+                <input type="number" id="calc-price" value="27500" min="1" oninput="recalculateEscrow()" class="w-full bg-white border border-neutral-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#111111]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1.5">Kuantitas (Max 6)</label>
+                <input type="number" id="calc-qty" value="1" min="1" max="6" oninput="recalculateEscrow()" class="w-full bg-white border border-neutral-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#111111]" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold mb-2">Skema Take-Rate Platform (Dual-Side Fee)</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <label class="cursor-pointer">
+                  <input type="radio" name="feeTier" value="PROMO" checked onchange="recalculateEscrow()" class="peer sr-only" />
+                  <div class="p-3 rounded-2xl bg-white border border-neutral-200 peer-checked:border-[#111111] peer-checked:bg-[#A3D95B]/25 transition">
+                    <p class="text-xs font-extrabold">Promo 90 Hari</p>
+                    <p class="text-[11px] text-neutral-600 mt-0.5">Buyer 6% • Seller 0%</p>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="feeTier" value="NORMAL" onchange="recalculateEscrow()" class="peer sr-only" />
+                  <div class="p-3 rounded-2xl bg-white border border-neutral-200 peer-checked:border-[#111111] peer-checked:bg-[#A3D95B]/25 transition">
+                    <p class="text-xs font-extrabold">Standar Normal</p>
+                    <p class="text-[11px] text-neutral-600 mt-0.5">Buyer 5% • Seller 7%</p>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="feeTier" value="VIP" onchange="recalculateEscrow()" class="peer sr-only" />
+                  <div class="p-3 rounded-2xl bg-white border border-neutral-200 peer-checked:border-[#111111] peer-checked:bg-[#A3D95B]/25 transition">
+                    <p class="text-xs font-extrabold">VIP (&gt;15 Trx)</p>
+                    <p class="text-[11px] text-neutral-600 mt-0.5">Buyer 5% • Seller 6%</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <label class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border border-neutral-200 cursor-pointer">
+                <input type="checkbox" id="calc-droppoint" checked onchange="recalculateEscrow()" class="mt-0.5 accent-[#111111] w-4 h-4" />
+                <div>
+                  <p class="text-xs font-extrabold">O2O Green Drop-Point Bandung</p>
+                  <p class="text-[11px] text-emerald-700 font-semibold">Diskon -Rp 10.000 + Bebas Ongkir</p>
+                </div>
+              </label>
+              <label class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border border-neutral-200 cursor-pointer">
+                <input type="checkbox" id="calc-pouch" checked onchange="recalculateEscrow()" class="mt-0.5 accent-[#111111] w-4 h-4" />
+                <div>
+                  <p class="text-xs font-extrabold">Tukar Kredit Reusable Pouch</p>
+                  <p class="text-[11px] text-emerald-700 font-semibold">Potongan Sirkular -Rp 5.000</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-[#111111] text-white rounded-[28px] p-6 space-y-4 bento-shadow">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#A3D95B]">Immutable Snapshot</span>
+                <h3 class="font-extrabold text-base mt-0.5">Rincian Transaksi Escrow</h3>
+              </div>
+              <span id="out-rate-badge" class="text-[11px] font-mono bg-white/10 px-2.5 py-1 rounded-full">
+                Kurs +1,5%: Rp 107,08
+              </span>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <div class="flex justify-between text-neutral-300">
+                <span>Harga Barang Terkonversi (+1,5% FX Buffer)</span>
+                <span id="out-base-idr" class="font-bold text-white">Rp 2.944.769</span>
+              </div>
+              <div class="flex justify-between text-neutral-300">
+                <span id="out-buyer-fee-label">Escrow Buyer Fee (6%)</span>
+                <span id="out-buyer-fee" class="font-bold text-white">Rp 176.686</span>
+              </div>
+              <div class="flex justify-between text-neutral-300">
+                <span>Ongkir Kurir Lokal (Biteship)</span>
+                <span id="out-shipping" class="font-bold text-white">Rp 0 (Drop-Point Bandung)</span>
+              </div>
+              <div id="row-droppoint-disc" class="flex justify-between text-[#A3D95B] font-semibold">
+                <span>Diskon O2O Green Drop-Point Bandung</span>
+                <span>-Rp 10.000</span>
+              </div>
+              <div id="row-pouch-disc" class="flex justify-between text-[#A3D95B] font-semibold">
+                <span>Kredit Reusable Pouch</span>
+                <span>-Rp 5.000</span>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-white/15 flex items-end justify-between">
+              <div>
+                <p class="text-[11px] text-neutral-400">Total Dikunci Shopper di Escrow</p>
+                <p id="out-total-shopper" class="text-2xl font-black text-[#A3D95B] mt-0.5">Rp 3.106.455</p>
+              </div>
+              <div class="text-right">
+                <p class="text-[11px] text-neutral-400">Net Cair ke Jastiper</p>
+                <p id="out-net-jastiper" class="text-sm font-extrabold text-white mt-0.5">Rp 2.944.769</p>
+                <p id="out-seller-fee-note" class="text-[10px] text-emerald-400">Seller Fee 0% (Promo)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compliance & Security Section -->
+    <section id="compliance-section" class="py-14 bg-[#F7F8F5]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#111111] bg-[#A3D95B] px-3.5 py-1 rounded-full">
+            Trust, Safety & Regulatory Compliance
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight mt-3">
+            Perlindungan Hukum, Privasi Data & Dana Escrow
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="bg-white rounded-[24px] p-5 border border-black/5 space-y-2.5 bento-shadow">
+            <div class="w-10 h-10 rounded-2xl bg-[#111111] text-[#A3D95B] flex items-center justify-center">
+              <i data-lucide="lock" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-extrabold text-sm">Flight-Locked Escrow (PJP BI)</h3>
+            <p class="text-xs text-neutral-600 leading-relaxed">
+              Dana Shopper ditampung pada PJP berlisensi Bank Indonesia dan hanya dilepas setelah QC-3 & serah terima tervalidasi.
+            </p>
+          </div>
+          <div class="bg-white rounded-[24px] p-5 border border-black/5 space-y-2.5 bento-shadow">
+            <div class="w-10 h-10 rounded-2xl bg-[#5B5CE6] text-white flex items-center justify-center">
+              <i data-lucide="scan-face" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-extrabold text-sm">Biometric e-KYC & OTP 2FA</h3>
+            <p class="text-xs text-neutral-600 leading-relaxed">
+              Registrasi dilengkapi verifikasi KTP/Paspor, pemindaian wajah liveness biometrik, dan autentikasi 6-digit OTP WhatsApp/SMS.
+            </p>
+          </div>
+          <div class="bg-white rounded-[24px] p-5 border border-black/5 space-y-2.5 bento-shadow">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center">
+              <i data-lucide="trash-2" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-extrabold text-sm">Auto-Purge H+14 (UU PDP)</h3>
+            <p class="text-xs text-neutral-600 leading-relaxed">
+              Sesuai UU PDP No. 27/2022, salinan tiket penerbangan PP & metadata identitas sensitif dihapus permanen H+14 transaksi selesai.
+            </p>
+          </div>
+          <div class="bg-white rounded-[24px] p-5 border border-black/5 space-y-2.5 bento-shadow">
+            <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center">
+              <i data-lucide="file-text" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-extrabold text-sm">Dokumen Hukum Transparan</h3>
+            <p class="text-xs text-neutral-600 leading-relaxed">
+              Akses penuh <button onclick="openLegalModal('PRIVACY')" class="underline font-bold text-[#111111]">Kebijakan Privasi</button>, <button onclick="openLegalModal('TERMS')" class="underline font-bold text-[#111111]">Syarat & Ketentuan Escrow</button>, dan <button onclick="openLegalModal('CUSTOMS')" class="underline font-bold text-[#111111]">Safe-Harbor Kepabeanan</button>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: LOGIN PAGE (EMAIL/PASSWORD & 6-DIGIT OTP CODE)                -->
+  <!-- ===================================================================== -->
+  <section id="view-login" class="app-view hidden min-h-[calc(100vh-76px)] py-10 px-4">
+    <div class="max-w-md mx-auto bg-white rounded-[32px] p-6 sm:p-8 border border-black/5 bento-shadow space-y-6">
+      <div class="text-center space-y-1.5">
+        <span class="inline-flex items-center gap-1.5 bg-[#A3D95B]/35 text-[#111111] text-[11px] font-extrabold px-3 py-1 rounded-full">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Yutitip Secure Auth
+        </span>
+        <h2 class="text-2xl font-black tracking-tight">Masuk ke Akun Yutitip</h2>
+        <p class="text-xs text-neutral-500">Pilih masuk menggunakan Email/Kata Sandi atau Kode OTP WhatsApp/SMS</p>
+      </div>
+
+      <!-- Login Method Tabs -->
+      <div class="grid grid-cols-2 gap-1.5 bg-[#F7F8F5] p-1 rounded-2xl border border-neutral-200/70">
+        <button id="tab-login-otp" onclick="switchLoginMethod('OTP')" class="py-2 rounded-xl text-xs font-extrabold bg-[#111111] text-white transition">
+          Login Kode OTP
+        </button>
+        <button id="tab-login-pwd" onclick="switchLoginMethod('PASSWORD')" class="py-2 rounded-xl text-xs font-bold text-neutral-600 hover:text-black transition">
+          Email & Password
+        </button>
+      </div>
+
+      <!-- Method A: OTP Login Form -->
+      <div id="login-form-otp" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold mb-1.5">Nomor WhatsApp / Email Terdaftar</label>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="login-otp-identifier"
+              value="081220268899"
+              placeholder="0812xxxxxxxx atau email@domain.com"
+              class="flex-1 bg-[#F7F8F5] border border-neutral-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#111111]"
+            />
+            <button
+              type="button"
+              id="btn-send-login-otp"
+              onclick="sendLoginOtp()"
+              class="px-4 py-2.5 rounded-2xl bg-[#111111] hover:bg-neutral-800 text-white text-xs font-extrabold shrink-0 transition"
+            >
+              Kirim OTP
+            </button>
+          </div>
+          <p id="login-otp-hint" class="text-[11px] text-emerald-700 font-semibold mt-1.5 hidden">
+            Kode OTP 6-digit terkirim! (Kode Simulasi: <strong id="login-otp-code-display" class="font-mono underline cursor-pointer" onclick="autofillLoginOtp()">482910</strong> — klik untuk isi otomatis)
+          </p>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold">Masukkan 6-Digit Kode OTP</label>
+            <span id="login-otp-timer" class="text-[11px] font-mono font-bold text-neutral-500">01:00</span>
+          </div>
+          <div class="grid grid-cols-6 gap-2" id="login-otp-boxes">
+            <input type="text" maxlength="1" inputmode="numeric" class="otp-input login-otp-digit w-full h-11 text-center font-black text-base bg-[#F7F8F5] border border-neutral-300 rounded-xl outline-none" />
+            <input type="text" maxlength="1" inputmode="numeric" class="otp-input login-otp-digit w-full h-11 text-center font-black text-base bg-[#F7F8F5] border border-neutral-300 rounded-xl outline-none" />
+            <input type="text" maxlength="1" inputmode="numeric" class="otp-input login-otp-digit w-full h-11 text-center font-black text-base bg-[#F7F8F5] border border-neutral-300 rounded-xl outline-none" />
+            <input type="text" maxlength="1" inputmode="numeric" class="otp-input login-otp-digit w-full h-11 text-center font-black text-base bg-[#F7F8F5] border border-neutral-300 rounded-xl outline-none" />
+            <input type="text" maxlength="1" inputmode="numeric" class="otp-input login-otp-digit w-full h-11 text-center font-black text-base bg-[#F7F8F5] border border-neutral-300 rounded-xl outline-none" />
+            <input type="text" maxlength="1" inputmode="numeric" class="otp-input login-otp-digit w-full h-11 text-center font-black text-base bg-[#F7F8F5] border border-neutral-300 rounded-xl outline-none" />
+          </div>
+        </div>
+
+        <button onclick="verifyLoginOtp()" class="w-full bg-[#A3D95B] hover:bg-[#92C94A] text-[#111111] font-extrabold text-xs py-3.5 rounded-full lime-glow transition">
+          Verifikasi OTP & Masuk
+        </button>
+      </div>
+
+      <!-- Method B: Password Login Form -->
+      <form id="login-form-pwd" onsubmit="handlePasswordLogin(event)" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-bold mb-1.5">Email Terdaftar</label>
+          <input type="email" id="login-email" required value="nadya.jastip@yutitip.id" class="w-full bg-[#F7F8F5] border border-neutral-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#111111]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1.5">Kata Sandi</label>
+          <input type="password" id="login-password" required value="Yutitip2026!" class="w-full bg-[#F7F8F5] border border-neutral-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#111111]" />
+        </div>
+        <button type="submit" class="w-full bg-[#111111] hover:bg-neutral-800 text-white font-extrabold text-xs py-3.5 rounded-full transition">
+          Masuk ke Dashboard
+        </button>
+      </form>
+
+      <!-- Instant Demo Account Shortcuts -->
+      <div class="pt-4 border-t border-neutral-100 space-y-2.5">
+        <p class="text-[11px] font-bold text-center text-neutral-500">Atau masuk cepat menggunakan akun demo terverifikasi e-KYC:</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="quickDemoLogin('SHOPPER')" class="py-2.5 px-3 rounded-2xl bg-[#F7F8F5] hover:bg-[#A3D95B]/30 border border-neutral-200 text-xs font-extrabold transition">
+            👟 Demo Shopper
+          </button>
+          <button onclick="quickDemoLogin('JASTIPER')" class="py-2.5 px-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[#5B5CE6] text-xs font-extrabold transition">
+            ✈️ Demo Jastiper
+          </button>
+        </div>
+      </div>
+
+      <p class="text-center text-xs text-neutral-500">
+        Belum punya akun Yutitip?
+        <button onclick="navigateView('register')" class="font-extrabold text-[#111111] underline">Daftar & Verifikasi e-KYC</button>
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: MULTI-STEP REGISTRATION + ID CARD + BIOMETRIC FACE LIVENESS   -->
+  <!-- ===================================================================== -->
+  <section id="view-register" class="app-view hidden py-8 px-4">
+    <div class="max-w-2xl mx-auto bg-white rounded-[32px] p-6 sm:p-8 border border-black/5 bento-shadow space-y-6">
+      <!-- Header & Stepper Indicator -->
+      <div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold bg-[#A3D95B] px-3 py-1 rounded-full">Registrasi & Biometric e-KYC</span>
+          <span id="reg-step-badge" class="text-xs font-bold text-neutral-500">Langkah 1 dari 4</span>
+        </div>
+        <h2 class="text-2xl font-black tracking-tight mt-2.5">Buat Akun Terverifikasi Yutitip</h2>
+        <p class="text-xs text-neutral-500 mt-0.5">
+          Sesuai regulasi PJP Bank Indonesia & UU PDP No. 27/2022 untuk perlindungan dana Escrow anti-penipuan.
+        </p>
+
+        <!-- 4-Step Progress Bar -->
+        <div class="grid grid-cols-4 gap-2 mt-4">
+          <div id="step-bar-1" class="h-2 rounded-full bg-[#111111] transition-all"></div>
+          <div id="step-bar-2" class="h-2 rounded-full bg-neutral-200 transition-all"></div>
+          <div id="step-bar-3" class="h-2 rounded-full bg-neutral-200 transition-all"></div>
+          <div id="step-bar-4" class="h-2 rounded-full bg-neutral-200 transition-all"></div>
+        </div>
+        <div class="grid grid-cols-4 gap-2 mt-1.5 text-[10px] font-bold text-neutral-500 text-center">
+          <span id="step-lbl-1" class="text-[#111111]">1. Akun & Legal</span>
+          <span id="step-lbl-2">2. Kartu Identitas</span>
+          <span id="step-lbl-3">3. Verifikasi Muka</span>
+          <span id="step-lbl-4">4. Kode OTP</span>
+        </div>
+      </div>
+
+      <!-- STEP 1: ACCOUNT ROLE, CREDENTIALS & MANDATORY LEGAL CONSENTS -->
+      <div id="reg-step-1" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold mb-2">Pilih Peran Utama Akun</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="cursor-pointer">
+              <input type="radio" name="regRole" value="SHOPPER" checked class="peer sr-only" />
+              <div class="p-3.5 rounded-2xl bg-[#F7F8F5] border-2 border-transparent peer-checked:border-[#111111] peer-checked:bg-[#A3D95B]/25 transition">
+                <p class="font-extrabold text-xs">🛍️ Shopper (Penitip)</p>
+                <p class="text-[11px] text-neutral-600 mt-0.5">Titip barang luar negeri dengan proteksi Escrow & Drop-Point Bandung.</p>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="regRole" value="JASTIPER" class="peer sr-only" />
+              <div class="p-3.5 rounded-2xl bg-[#F7F8F5] border-2 border-transparent peer-checked:border-[#5B5CE6] peer-checked:bg-indigo-50 transition">
+                <p class="font-extrabold text-xs">✈️ Jastiper (Traveler / Student)</p>
+                <p class="text-[11px] text-neutral-600 mt-0.5">Buka slot bagasi & terima pencairan dana multi-rekening.</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">Nama Lengkap (Sesuai KTP/Paspor)</label>
+            <input type="text" id="reg-fullname" placeholder="Contoh: Nadya Rahmawati" class="w-full bg-[#F7F8F5] border border-neutral-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#111111]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Nomor WhatsApp Aktif (+62)</label>
+            <input type="tel" id="reg-phone" placeholder="081234567890" class="w-full bg-[#F7F8F5] border border-neutral-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#111111]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">Alamat Email</label>
+            <input type="email" id="reg-email" placeholder="nama@email.com" class="w-full bg-[#F7F8F5] border border-neutral-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#111111]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Kata Sandi (Min. 8 Karakter)</label>
+            <input type="password" id="reg-password" placeholder="••••••••" class="w-full bg-[#F7F8F5] border border-neutral-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#111111]" />
+          </div>
+        </div>
+
+        <!-- Mandatory Privacy Policy, Legal & App Terms Checkboxes -->
+        <div class="bg-[#F7F8F5] rounded-2xl p-4 border border-neutral-200 space-y-3">
+          <p class="text-xs font-extrabold text-[#111111] flex items-center gap-1.5">
+            <i data-lucide="scale" class="w-4 h-4 text-[#5B5CE6]"></i>
+            Persetujuan Hukum, Privasi Data & Kebijakan Aplikasi (Wajib)
+          </p>
+
+          <label class="flex items-start gap-2.5 cursor-pointer text-xs">
+            <input type="checkbox" id="consent-privacy" class="mt-0.5 accent-[#111111] w-4 h-4 shrink-0" />
+            <span class="text-neutral-700 leading-relaxed">
+              Saya telah membaca dan menyetujui <button type="button" onclick="openLegalModal('PRIVACY')" class="font-extrabold text-[#111111] underline">Kebijakan Privasi & Pemrosesan Data Biometrik</button> sesuai <strong>UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)</strong>, termasuk penghapusan otomatis (<em>Auto-Purge</em>) salinan tiket & identitas sensitif pada <strong>H+14</strong> setelah transaksi selesai.
+            </span>
+          </label>
+
+          <label class="flex items-start gap-2.5 cursor-pointer text-xs">
+            <input type="checkbox" id="consent-terms" class="mt-0.5 accent-[#111111] w-4 h-4 shrink-0" />
+            <span class="text-neutral-700 leading-relaxed">
+              Saya menyetujui <button type="button" onclick="openLegalModal('TERMS')" class="font-extrabold text-[#111111] underline">Syarat & Ketentuan Layanan Flight-Locked Escrow</button> melalui PJP berlisensi Bank Indonesia, mekanisme verifikasi struk & video geotag (QC-3), serta skema biaya layanan platform.
+            </span>
+          </label>
+
+          <label class="flex items-start gap-2.5 cursor-pointer text-xs">
+            <input type="checkbox" id="consent-customs" class="mt-0.5 accent-[#111111] w-4 h-4 shrink-0" />
+            <span class="text-neutral-700 leading-relaxed">
+              Saya menyetujui <button type="button" onclick="openLegalModal('CUSTOMS')" class="font-extrabold text-[#111111] underline">Deklarasi Safe-Harbor Kepabeanan & Moratorium Tiket</button>: tidak menitipkan/membawa barang terlarang (Lartas), mematuhi batas maksimal <strong>6–8 unit barang sejenis</strong> per penerbangan (<em>personal use</em> Bea Cukai), dan mematuhi moratorium 180 hari pemindahtanganan tiket proksi.
+            </span>
+          </label>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button type="button" onclick="goToRegStep(2)" class="bg-[#111111] hover:bg-neutral-800 text-white font-extrabold text-xs px-6 py-3.5 rounded-full transition flex items-center gap-2">
+            <span>Lanjut ke Data Kartu Identitas</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 text-[#A3D95B]"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: PERSONAL IDENTITY DATA & ID CARD (KTP / PASPOR) UPLOAD -->
+      <div id="reg-step-2" class="hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">Jenis Kartu Identitas</label>
+            <select id="reg-id-type" class="w-full bg-[#F7F8F5] border border-neutral-200 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none">
+              <option value="KTP">e-KTP (WNI)</option>
+              <option value="PASPOR">Paspor (Traveler / Student)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold mb-1">Nomor NIK (16 Digit) / Nomor Paspor</label>
+            <input type="text" id="reg-id-number" maxlength="16" placeholder="327301xxxxxxxxxx" class="w-full bg-[#F7F8F5] border border-neutral-200 rounded-2xl px-3.5 py-2.5 text-xs font-mono font-bold outline-none focus:border-[#111111]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">Tanggal Lahir</label>
+            <input type="date" id="reg-dob" value="1999-05-14" class="w-full bg-[#F7F8F5] border border-neutral-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Kota Domisili / Hub Pengambilan</label>
+            <select id="reg-city" class="w-full bg-[#F7F8F5] border border-neutral-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none">
+              <option>Kota Bandung (Hub Saparua / Gasibu / Dago)</option>
+              <option>Kab. Bandung / Cimahi</option>
+              <option>Jabodetabek</option>
+              <option>Tokyo / Osaka (Resident Student JP)</option>
+              <option>Seoul (Resident Student KR)</option>
+              <option>Singapore (Resident SG)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">Alamat Lengkap Domisili</label>
+          <input type="text" id="reg-address" placeholder="Jl. Ir. H. Juanda No. 88, Dago, Kota Bandung" class="w-full bg-[#F7F8F5] border border-neutral-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#111111]" />
+        </div>
+
+        <!-- Upload Foto Kartu Identitas (KTP / Paspor) -->
+        <div class="bg-[#F7F8F5] border-2 border-dashed border-neutral-300 rounded-2xl p-4 text-center space-y-3">
+          <div id="id-card-preview-box" class="hidden">
+            <img id="id-card-preview-img" src="" alt="Preview Kartu Identitas" class="max-h-44 mx-auto rounded-xl border border-black/10 shadow-sm object-contain" />
+            <p class="text-[11px] font-bold text-emerald-700 mt-2">✓ Dokumen identitas terbaca jelas & terenkripsi AES-256</p>
+          </div>
+
+          <div id="id-card-placeholder" class="space-y-1.5 py-2">
+            <div class="w-10 h-10 rounded-2xl bg-white mx-auto flex items-center justify-center shadow-xs">
+              <i data-lucide="id-card" class="w-5 h-5 text-[#5B5CE6]"></i>
+            </div>
+            <p class="text-xs font-extrabold">Unggah Foto e-KTP atau Halaman Depan Paspor</p>
+            <p class="text-[11px] text-neutral-500">Pastikan NIK/Nomor Paspor dan foto wajah terlihat jelas tanpa pantulan cahaya.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <label class="cursor-pointer px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-bold hover:bg-neutral-800 transition">
+              <span>Pilih File Foto (JPG/PNG)</span>
+              <input type="file" id="reg-id-file" accept="image/*" onchange="handleIdCardUpload(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="generateSampleIdCard()" class="px-4 py-2 rounded-full bg-white border border-neutral-300 text-xs font-bold hover:border-black transition">
+              Gunakan Contoh e-KTP Demo
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" onclick="goToRegStep(1)" class="px-5 py-3 rounded-full text-xs font-bold bg-neutral-100 hover:bg-neutral-200 transition">
+            ← Kembali
+          </button>
+          <button type="button" onclick="goToRegStep(3)" class="bg-[#111111] hover:bg-neutral-800 text-white font-extrabold text-xs px-6 py-3.5 rounded-full transition flex items-center gap-2">
+            <span>Lanjut ke Verifikasi Muka</span>
+            <i data-lucide="scan-face" class="w-4 h-4 text-[#A3D95B]"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: BIOMETRIC FACE LIVENESS VERIFICATION (WEBRTC CAMERA + DEMO FALLBACK) -->
+      <div id="reg-step-3" class="hidden space-y-4">
+        <div class="bg-[#111111] text-white rounded-[24px] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#A3D95B]">Verihubs / PrivyID Biometric Engine</span>
+              <h3 class="font-extrabold text-sm mt-0.5">Pemindaian Wajah & Liveness Detection</h3>
+            </div>
+            <span id="liveness-status-badge" class="text-[11px] font-bold bg-white/15 px-3 py-1 rounded-full">
+              Menunggu Kamera
+            </span>
+          </div>
+
+          <!-- Camera Viewport / Captured Selfie -->
+          <div class="relative w-full max-w-[320px] aspect-[4/3] mx-auto rounded-2xl overflow-hidden bg-neutral-900 border-2 border-white/20 flex items-center justify-center">
+            <video id="liveness-video" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+            <canvas id="liveness-canvas" class="w-full h-full object-cover hidden"></canvas>
+
+            <!-- Placeholder before camera starts -->
+            <div id="liveness-placeholder" class="text-center p-4 space-y-2">
+              <i data-lucide="camera" class="w-8 h-8 text-[#A3D95B] mx-auto"></i>
+              <p class="text-xs font-bold">Aktifkan Kamera untuk Verifikasi Wajah</p>
+              <p class="text-[11px] text-neutral-400">Posisikan wajah di dalam bingkai oval dengan pencahayaan terang.</p>
+            </div>
+
+            <!-- Oval Face Guide Overlay -->
+            <div id="liveness-overlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div class="w-40 h-52 rounded-[999px] border-2 border-dashed border-[#A3D95B] relative overflow-hidden">
+                <div class="animate-scan absolute left-0 right-0 h-0.5 bg-[#A3D95B] shadow-[0_0_12px_#A3D95B]"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Liveness Instruction Prompt -->
+          <p id="liveness-instruction" class="text-center text-xs font-semibold text-[#A3D95B]">
+            Instruksi: Klik "Nyalakan Kamera" atau gunakan "Simulasi Liveness Demo" jika perangkat tanpa webcam.
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button type="button" onclick="startLivenessCamera()" class="px-4 py-2.5 rounded-full bg-white text-[#111111] text-xs font-extrabold hover:bg-neutral-200 transition flex items-center gap-1.5">
+              <i data-lucide="video" class="w-3.5 h-3.5"></i>
+              <span>Nyalakan Kamera</span>
+            </button>
+            <button type="button" id="btn-capture-selfie" onclick="captureLivenessSelfie()" class="hidden px-4 py-2.5 rounded-full bg-[#A3D95B] text-[#111111] text-xs font-extrabold hover:bg-[#92C94A] transition flex items-center gap-1.5">
+              <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+              <span>Ambil Foto & Verifikasi Muka</span>
+            </button>
+            <button type="button" onclick="simulateBiometricSuccess()" class="px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
+              Simulasi Liveness Demo
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" onclick="stopLivenessCamera(); goToRegStep(2)" class="px-5 py-3 rounded-full text-xs font-bold bg-neutral-100 hover:bg-neutral-200 transition">
+            ← Kembali
+          </button>
+          <button type="button" onclick="goToRegStep(4)" class="bg-[#111111] hover:bg-neutral-800 text-white font-extrabold text-xs px-6 py-3.5 rounded-full transition flex items-center gap-2">
+            <span>Lanjut ke Verifikasi OTP</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 text-[#A3D95B]"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 4: 6-DIGIT OTP VERIFICATION -->
+      <div id="reg-step-4" class="hidden space-y-5 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-[#A3D95B]/35 text-[#111111] mx-auto flex items-center justify-center">
+          <i data-lucide="message-square-code" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-black">Verifikasi Kode OTP 6-Digit</h3>
+          <p class="text-xs text-neutral-500 mt-1">
+            Kode OTP telah dikirim ke WhatsApp <strong id="reg-otp-phone-display" class="text-[#111111]">+62</strong> & Email terdaftar.
+          </p>
+          <p class="text-[11px] font-bold text-emerald-700 bg-emerald-50 inline-block px-3 py-1 rounded-full mt-2">
+            Kode OTP Simulasi Anda: <span id="reg-otp-code-display" class="font-mono underline cursor-pointer" onclick="autofillRegOtp()">739204</span> (klik untuk isi otomatis)
+          </p>
+        </div>
+
+        <div class="grid grid-cols-6 gap-2 max-w-xs mx-auto" id="reg-otp-boxes">
+          <input type="text" maxlength="1" inputmode="numeric" class="otp-input reg-otp-digit w-full h-12 text-center font-black text-base bg-[#F7F8F5] border border-neutral-300 rounded-xl outline-none" />
+          <input type="text" maxlength="1" inputmode="numeric" class="otp-input reg-otp-digit w-full h-12 text-center font-black text-base bg-[#F7F8F5] border border-neutral-300 rounded-xl outline-none" />
+          <input type="text" maxlength="1" inputmode="numeric" class="otp-input reg-otp-digit w-full h-12 text-center font-black text-base bg-[#F7F8F5] border border-neutral-300 rounded-xl outline-none" />
+          <input type="text" maxlength="1" inputmode="numeric" class="otp-input reg-otp-digit w-full h-12 text-center font-black text-base bg-[#F7F8F5] border border-neutral-300 rounded-xl outline-none" />
+          <input type="text" maxlength="1" inputmode="numeric" class="otp-input reg-otp-digit w-full h-12 text-center font-black text-base bg-[#F7F8F5] border border-neutral-300 rounded-xl outline-none" />
+          <input type="text" maxlength="1" inputmode="numeric" class="otp-input reg-otp-digit w-full h-12 text-center font-black text-base bg-[#F7F8F5] border border-neutral-300 rounded-xl outline-none" />
+        </div>
+
+        <div class="flex items-center justify-between pt-3">
+          <button type="button" onclick="goToRegStep(3)" class="px-5 py-3 rounded-full text-xs font-bold bg-neutral-100 hover:bg-neutral-200 transition">
+            ← Kembali
+          </button>
+          <button type="button" onclick="completeRegistration()" class="bg-[#A3D95B] hover:bg-[#92C94A] text-[#111111] font-extrabold text-xs px-6 py-3.5 rounded-full lime-glow transition flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Aktifkan Akun Terverifikasi</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 4: AUTHENTICATED SHOPPER APP WORKSPACE                           -->
+  <!-- ===================================================================== -->
+  <section id="view-shopper-app" class="app-view hidden py-8 px-4">
+    <div class="max-w-5xl mx-auto space-y-6">
+      <!-- Shopper Top Summary Card -->
+      <div class="bg-[#A3D95B] rounded-[32px] p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 bg-[#111111] text-white text-[11px] font-bold px-3 py-1 rounded-full">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#A3D95B]"></i> Shopper Terverifikasi e-KYC
+          </span>
+          <h2 class="text-2xl font-black text-[#111111] mt-2">
+            Halo, <span id="shopper-dash-name">Shopper</span>!
+          </h2>
+          <p class="text-xs text-[#111111]/80 mt-0.5">
+            Pantau status Flight-Locked Escrow, kode pengambilan O2O Green Drop-Point Bandung, dan saldo kredit Reusable Pouch.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="bg-white/90 backdrop-blur-xs rounded-2xl px-4 py-3 text-left">
+            <span class="text-[10px] font-bold text-neutral-500 block">Saldo Kredit Reusable Pouch</span>
+            <span id="shopper-pouch-balance" class="text-lg font-black text-[#111111]">Rp 10.000</span>
+          </div>
+          <button onclick="navigateView('home'); scrollToSection('catalog-section')" class="bg-[#111111] text-white text-xs font-extrabold px-5 py-3.5 rounded-full hover:bg-neutral-800 transition">
+            + Titip Barang Baru
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Escrow Orders & QR Drop-Point List -->
+      <div class="bg-white rounded-[28px] p-6 border border-black/5 bento-shadow space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-extrabold text-base">Pesanan Flight-Locked Escrow Aktif</h3>
+            <p class="text-xs text-neutral-500">Dana Anda aman di PJP BI hingga kode pengambilan divalidasi di Drop-Point Bandung</p>
+          </div>
+          <span id="shopper-orders-count" class="text-xs font-extrabold bg-[#F7F8F5] px-3 py-1.5 rounded-full border border-neutral-200">
+            1 Pesanan
+          </span>
+        </div>
+
+        <div id="shopper-orders-list" class="space-y-3">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 5: AUTHENTICATED JASTIPER BENTO SAAS WORKSPACE                   -->
+  <!-- ===================================================================== -->
+  <section id="view-jastiper-app" class="app-view hidden py-6 px-4 bg-[#F8F9FC] min-h-[calc(100vh-76px)]">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row gap-5">
+      <!-- Curved Vertical Left Rail Sidebar (Periwinkle Indigo #5B5CE6) -->
+      <aside class="lg:w-20 bg-[#5B5CE6] text-white rounded-[32px] p-4 lg:py-7 flex lg:flex-col items-center justify-between shrink-0 indigo-glow">
+        <div class="w-11 h-11 rounded-2xl bg-white text-[#5B5CE6] font-black text-xl flex items-center justify-center">
+          Y
+        </div>
+        <nav class="flex lg:flex-col gap-2.5">
+          <button class="p-3 rounded-2xl bg-white text-[#5B5CE6] shadow-sm" title="Dashboard">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          </button>
+          <button onclick="openAddFlightModal()" class="p-3 rounded-2xl text-indigo-100 hover:bg-white/15" title="Tambah Slot Penerbangan">
+            <i data-lucide="plane" class="w-5 h-5"></i>
+          </button>
+          <button onclick="openPayoutModal()" class="p-3 rounded-2xl text-indigo-100 hover:bg-white/15" title="Escrow Wallet">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+          </button>
+          <button onclick="navigateView('profile')" class="p-3 rounded-2xl text-indigo-100 hover:bg-white/15" title="Profil & e-KYC">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+          </button>
+        </nav>
+        <span class="text-[10px] font-bold bg-white/20 px-2.5 py-1 rounded-full hidden lg:block">e-KYC OK</span>
+      </aside>
+
+      <!-- Main Bento Workspace -->
+      <div class="flex-1 space-y-5">
+        <!-- Greeting & Quick Action Header -->
+        <div class="bg-white rounded-[26px] p-5 sm:p-6 border border-slate-100 bento-shadow flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold text-[#5B5CE6] bg-indigo-50 px-3 py-1 rounded-full">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Verified Jastiper • Auto-Purge Tiket H+14 Aktif
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-[#18181B] mt-2">
+              Hi, <span id="jastiper-dash-name">Nadya</span>! What are your flight plans today?
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Rute Aktif: <strong id="jastiper-active-route" class="text-slate-800">Tokyo (NRT) → Bandung Hub (24 Nov 2026)</strong>
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="openAddFlightModal()" class="inline-flex items-center gap-2 bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-extrabold px-4 py-3 rounded-full transition">
+              <i data-lucide="plus" class="w-4 h-4 text-[#A3D95B]"></i>
+              <span>Add Flight Slot</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bento Grid Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left 7 Cols -->
+          <div class="lg:col-span-7 space-y-5">
+            <!-- SLA Timer Card -->
+            <div class="bg-white rounded-[24px] p-5 border border-slate-100 bento-shadow flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="clock" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-extrabold text-sm text-[#18181B]">SLA Verifikasi Struk QC-3</span>
+                    <span id="auth-sla-countdown" class="font-mono text-xs font-extrabold bg-rose-50 text-rose-600 px-2.5 py-0.5 rounded-full">01:28:45</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Unggah struk kasir asli + video live geotag agar QC-3 selesai &lt; 90 menit.</p>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full">WA Escalation Armed</span>
+            </div>
+
+            <!-- Consolidated Shopping List (Interactive Upload Struk) -->
+            <div class="bg-white rounded-[24px] p-6 border border-slate-100 bento-shadow space-y-3.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-extrabold text-base text-[#18181B]">Consolidated Shopping List</h3>
+                  <p class="text-xs text-slate-500">Klik tombol unggah struk untuk memajukan status pesanan ke QC-3</p>
+                </div>
+                <span class="text-xs font-bold bg-indigo-50 text-[#5B5CE6] px-3 py-1 rounded-full">5 / 6 Kuota Bea Cukai</span>
+              </div>
+
+              <div id="jastiper-tasks-list" class="space-y-3">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 5 Cols -->
+          <div class="lg:col-span-5 space-y-5">
+            <!-- Tiered Commission Ring Card -->
+            <div class="bg-white rounded-[24px] p-5 border border-slate-100 bento-shadow flex items-center justify-between gap-4">
+              <div>
+                <span class="text-[11px] font-bold text-[#5B5CE6] bg-indigo-50 px-2.5 py-0.5 rounded-full">Tiered Commission</span>
+                <h3 class="font-extrabold text-sm mt-1.5">Komisi Saat Ini: 0% (Promo 90 Hari)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">12 / 15 transaksi sukses menuju tarif VIP <strong>6%</strong> (vs 7% normal).</p>
+              </div>
+              <div class="w-14 h-14 rounded-full border-4 border-[#5B5CE6] flex items-center justify-center font-black text-xs text-[#5B5CE6] shrink-0">
+                80%
+              </div>
+            </div>
+
+            <!-- Escrow Wallet & Flexible Multi-Rail Payout -->
+            <div class="bg-[#5B5CE6] text-white rounded-[24px] p-6 indigo-glow space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-indigo-100">Saldo Escrow Terkunci</span>
+                <span class="text-[10px] font-bold bg-white/15 px-2.5 py-0.5 rounded-full">PJP BI Protected</span>
+              </div>
+              <div>
+                <p id="jastiper-wallet-balance" class="text-3xl font-black tracking-tight">Rp 5.400.000</p>
+                <p class="text-xs text-indigo-100 mt-0.5">Mendukung BI-FAST Bank Lokal, E-Wallet, atau Wise / JPY / KRW</p>
+              </div>
+              <button onclick="openPayoutModal()" class="w-full bg-[#18181B] hover:bg-zinc-900 text-white font-extrabold text-xs py-3.5 rounded-full transition flex items-center justify-center gap-2">
+                <i data-lucide="wallet" class="w-4 h-4 text-[#A3D95B]"></i>
+                <span>Tarik Dana Fleksibel (Multi-Rail)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 6: USER PROFILE, ID CARD & BIOMETRIC E-KYC STATUS VIEW           -->
+  <!-- ===================================================================== -->
+  <section id="view-profile" class="app-view hidden py-8 px-4">
+    <div class="max-w-2xl mx-auto bg-white rounded-[32px] p-6 sm:p-8 border border-black/5 bento-shadow space-y-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div id="profile-avatar" class="w-14 h-14 rounded-2xl bg-[#111111] text-[#A3D95B] font-black text-2xl flex items-center justify-center">
+            N
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="profile-fullname" class="text-xl font-black">Nadya Rahmawati</h2>
+              <span class="text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">✓ Biometric e-KYC Verified</span>
+            </div>
+            <p id="profile-role-email" class="text-xs text-neutral-500 mt-0.5">JASTIPER • nadya.jastip@yutitip.id</p>
+          </div>
+        </div>
+        <button onclick="openActiveWorkspace()" class="px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-bold">
+          Kembali ke App
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#F7F8F5] p-4 rounded-2xl text-xs">
+        <div>
+          <span class="text-neutral-500 block">Nomor WhatsApp (2FA OTP)</span>
+          <strong id="profile-phone" class="font-bold text-sm">081220268899</strong>
+        </div>
+        <div>
+          <span class="text-neutral-500 block">Identitas Terdaftar (Terenkripsi)</span>
+          <strong id="profile-id-info" class="font-mono font-bold text-sm">e-KTP • 3273••••••••8899</strong>
+        </div>
+        <div>
+          <span class="text-neutral-500 block">Domisili / Hub Bandung</span>
+          <strong id="profile-city" class="font-bold">Kota Bandung (Hub GOR Saparua)</strong>
+        </div>
+        <div>
+          <span class="text-neutral-500 block">Status Retensi UU PDP No. 27/2022</span>
+          <strong class="font-bold text-emerald-700">Auto-Purge H+14 Aktif</strong>
+        </div>
+      </div>
+
+      <!-- Biometric & ID Verification Preview -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="border border-neutral-200 rounded-2xl p-3.5 space-y-2">
+          <p class="text-xs font-extrabold">Dokumen Identitas (KTP/Paspor)</p>
+          <img id="profile-id-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgNDAwIDI0MCI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iI0VGRUZFRiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMCIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSI+ZS1LVFAgVmVyaWZpZWQgQUVTLTI1NjwvdGV4dD48L3N2Zz4=" alt="ID Card" class="w-full h-32 object-cover rounded-xl bg-[#EFEFEF]" />
+        </div>
+        <div class="border border-neutral-200 rounded-2xl p-3.5 space-y-2">
+          <p class="text-xs font-extrabold">Biometric Liveness Selfie</p>
+          <img id="profile-selfie-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgNDAwIDI0MCI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iIzExMTExMSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmaWxsPSIjQTNEOTVCIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMCIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSI+TGl2ZW5lc3MgTWF0Y2ggOTkuNCU8L3RleHQ+PC9zdmc+" alt="Biometric Selfie" class="w-full h-32 object-cover rounded-xl bg-[#111111]" />
+        </div>
+      </div>
+
+      <!-- Legal Consents Audit Log -->
+      <div class="bg-[#F7F8F5] rounded-2xl p-4 space-y-2 text-xs">
+        <p class="font-extrabold">Log Persetujuan Hukum & Kebijakan Privasi</p>
+        <p class="text-neutral-600">✓ Kebijakan Privasi & Pemrosesan Biometrik (UU PDP No. 27/2022) — Disetujui</p>
+        <p class="text-neutral-600">✓ Syarat & Ketentuan Flight-Locked Escrow (PJP BI) — Disetujui</p>
+        <p class="text-neutral-600">✓ Deklarasi Safe-Harbor Kepabeanan (Max 6-8 item) & Moratorium Tiket — Disetujui</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: LEGAL DOCUMENTS VIEWER (PRIVACY POLICY, TERMS, CUSTOMS LAW)    -->
+  <!-- ===================================================================== -->
+  <div id="legal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white text-[#111111] w-full max-w-xl rounded-[32px] p-6 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <h3 id="legal-modal-title" class="font-black text-base">Dokumen Hukum & Kebijakan Privasi</h3>
+        <button onclick="closeLegalModal()" class="w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center hover:bg-neutral-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="legal-modal-content" class="py-4 overflow-y-auto text-xs text-neutral-700 space-y-3 leading-relaxed">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="pt-3 border-t border-neutral-100 flex justify-end">
+        <button onclick="closeLegalModal()" class="px-5 py-2.5 rounded-full bg-[#111111] text-white text-xs font-extrabold">
+          Saya Mengerti & Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CHECKOUT ESCROW & CUSTOMS QUOTA LOCK                           -->
+  <!-- ===================================================================== -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-[#F7F8F5] text-[#111111] w-full max-w-md rounded-[32px] p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold bg-[#A3D95B] px-3 py-1 rounded-full">Flight-Locked Escrow Checkout</span>
+        <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-white flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl p-3.5 flex items-center gap-3 border border-black/5">
+        <img id="modal-item-img" src="" alt="Product" class="w-16 h-16 rounded-xl object-cover bg-[#EFEFEF]" />
+        <div>
+          <span id="modal-item-quota" class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Sisa 1/6 Slot</span>
+          <h3 id="modal-item-title" class="font-extrabold text-sm mt-1">Product Title</h3>
+          <p id="modal-item-route" class="text-[11px] text-neutral-500">Route Info</p>
+        </div>
+      </div>
+
+      <div id="proxy-ticket-fields" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2">
+        <p class="text-amber-900 font-extrabold text-xs">⚠️ Wajib Identitas Pemegang Tiket (Moratorium Resale 180 Hari)</p>
+        <input type="text" id="ticket-holder-name" placeholder="Nama Lengkap Sesuai KTP / Paspor" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-xs font-semibold outline-none" />
+        <input type="text" id="ticket-holder-id" placeholder="NIK (16 Digit) atau Nomor Paspor" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-xs font-semibold outline-none" />
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 space-y-2.5 text-xs border border-black/5">
+        <div class="flex justify-between items-center">
+          <span class="text-neutral-500">Metode Bayar Escrow</span>
+          <select id="modal-pay-method" class="font-bold bg-[#F7F8F5] rounded-lg px-2 py-1 outline-none"><option>QRIS (semua e-wallet & m-banking)</option><option>Transfer Bank (BCA / Mandiri)</option></select>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-neutral-500">O2O Green Drop-Point Bandung</span>
+          <select id="modal-droppoint-hub" class="font-bold bg-[#F7F8F5] rounded-lg px-2 py-1 outline-none text-emerald-700">
+            <option>GOR Saparua (-Rp 10.000)</option>
+            <option>Lapangan Gasibu (-Rp 10.000)</option>
+            <option>Hub Dago - Riau (-Rp 10.000)</option>
+          </select>
+        </div>
+        <div class="flex justify-between pt-2 border-t border-neutral-100">
+          <span class="font-bold">Total Terkunci di PJP BI</span>
+          <span id="modal-item-price" class="font-black text-base text-[#111111]">Rp 3.920.000</span>
+        </div>
+      </div>
+
+      <button onclick="confirmEscrowBooking()" class="w-full bg-[#A3D95B] hover:bg-[#92C94A] text-[#111111] font-extrabold text-xs py-3.5 rounded-full lime-glow transition flex items-center justify-center gap-2">
+        <i data-lucide="lock" class="w-4 h-4"></i>
+        <span>Lock Kuota Bea Cukai & Bayar Escrow</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ADD FLIGHT ITINERARY (JASTIPER)                                -->
+  <!-- ===================================================================== -->
+  <div id="flight-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white text-[#18181B] w-full max-w-md rounded-[32px] p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold bg-[#5B5CE6] text-white px-3 py-1 rounded-full">Tambah Slot Penerbangan</span>
+        <button onclick="closeAddFlightModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold mb-1">Kota Keberangkatan Luar Negeri</label>
+          <select id="new-flight-origin" class="w-full bg-[#F8F9FC] border border-slate-200 rounded-2xl px-3.5 py-2.5 font-bold outline-none">
+            <option>Tokyo (NRT/HND) → Bandung Hub</option>
+            <option>Seoul (ICN) → Bandung Hub</option>
+            <option>Singapore (SIN) → Bandung Hub</option>
+            <option>Bangkok (BKK) → Bandung Hub</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold mb-1">Tanggal Kepulangan</label>
+            <input type="date" id="new-flight-date" value="2026-12-05" class="w-full bg-[#F8F9FC] border border-slate-200 rounded-2xl px-3 py-2.5 font-bold outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Kapasitas Bagasi (kg)</label>
+            <input type="number" id="new-flight-baggage" value="20" min="5" max="40" class="w-full bg-[#F8F9FC] border border-slate-200 rounded-2xl px-3 py-2.5 font-bold outline-none" />
+          </div>
+        </div>
+        <label class="flex items-start gap-2 bg-indigo-50 p-3 rounded-2xl cursor-pointer">
+          <input type="checkbox" id="new-flight-safeharbor" checked class="mt-0.5 accent-[#5B5CE6]" />
+          <span class="text-[11px] text-slate-700">Saya menyetujui deklarasi kepabeanan (maks 6–8 barang sejenis) & jadwal <strong>Auto-Purge tiket H+14</strong> sesuai UU PDP.</span>
+        </label>
+      </div>
+      <button onclick="saveNewFlightSlot()" class="w-full bg-[#5B5CE6] hover:bg-[#4748C9] text-white font-extrabold text-xs py-3.5 rounded-full transition">
+        Publikasikan Slot Penerbangan
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: FLEXIBLE MULTI-RAIL PAYOUT (JASTIPER)                          -->
+  <!-- ===================================================================== -->
+  <div id="payout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white text-[#18181B] w-full max-w-md rounded-[32px] p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold bg-[#5B5CE6] text-white px-3 py-1 rounded-full">Pencairan Dana Fleksibel</span>
+        <button onclick="closePayoutModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold mb-1">Jalur Pencairan (Multi-Rail Disbursement)</label>
+          <select id="payout-rail-select" class="w-full bg-[#F8F9FC] border border-slate-200 rounded-2xl px-3.5 py-2.5 font-bold outline-none">
+            <option>Bank Lokal BI-FAST (BCA / Mandiri / BNI / BRI)</option>
+            <option>E-Wallet Instan (GoPay / OVO / DANA / LinkAja)</option>
+            <option>Multi-Currency Wise / PayPal / Rekening Jepang-Korea-SG</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Nomor Rekening / No. HP E-Wallet / ID Wise</label>
+          <input type="text" id="payout-account-num" value="7770891234 (a.n. Nadya Rahmawati)" class="w-full bg-[#F8F9FC] border border-slate-200 rounded-2xl px-3.5 py-2.5 font-bold outline-none" />
+        </div>
+      </div>
+      <button onclick="confirmJastiperPayout()" class="w-full bg-[#18181B] hover:bg-zinc-800 text-white font-extrabold text-xs py-3.5 rounded-full transition">
+        Proses Split-Settlement Sekarang
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: POST BOUNTY REQUEST 24/7                                       -->
+  <!-- ===================================================================== -->
+  <div id="bounty-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-[#F7F8F5] text-[#111111] w-full max-w-md rounded-[32px] p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold bg-[#111111] text-[#A3D95B] px-3 py-1 rounded-full">Post Bounty Request 24/7</span>
+        <button onclick="closeBountyModal()" class="w-8 h-8 rounded-full bg-white flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-neutral-600">
+        Pasang permintaan barang incaranmu agar segera diklaim oleh Jastiper terverifikasi biometrik di negara tujuan!
+      </p>
+      <div class="space-y-3 text-xs">
+        <input type="text" id="bounty-title" placeholder="Nama Barang (misal: Yonex Astrox 99 Pro / Merch Anime)" class="w-full bg-white border border-neutral-200 rounded-2xl px-3.5 py-2.5 font-semibold outline-none" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <select id="bounty-country" class="bg-white border border-neutral-200 rounded-2xl px-3 py-2.5 font-bold outline-none">
+            <option>Jepang (Tokyo/Osaka)</option>
+            <option>Korea Selatan (Seoul)</option>
+            <option>Singapura</option>
+            <option>Thailand (Bangkok)</option>
+          </select>
+          <input type="number" id="bounty-budget" placeholder="Estimasi Budget (IDR)" class="bg-white border border-neutral-200 rounded-2xl px-3 py-2.5 font-semibold outline-none" />
+        </div>
+      </div>
+      <button onclick="submitBountyRequest()" class="w-full bg-[#111111] hover:bg-neutral-800 text-white font-extrabold text-xs py-3.5 rounded-full transition flex items-center justify-center gap-2">
+        <i data-lucide="sparkles" class="w-4 h-4 text-[#A3D95B]"></i>
+        <span>Publikasikan Bounty ke Jastiper</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION BANNER                                             -->
+  <!-- ===================================================================== -->
+  <div id="toast-banner" class="fixed top-20 right-4 z-50 hidden max-w-sm bg-[#111111] text-white px-4 py-3 rounded-2xl shadow-2xl border border-white/10 text-xs font-semibold flex items-center gap-2.5">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#A3D95B] shrink-0"></i>
+    <span id="toast-message">Notifikasi</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT LOGIC (STATEFUL AUTH, E-KYC, ESCROW ENGINE)    -->
+  <!-- ===================================================================== -->
+  <script>
+    function readUser(){try{return JSON.parse(localStorage.getItem("yutitip_user")||"null")}catch(_){return null}}
+    function writeUser(u){try{localStorage.setItem("yutitip_user",JSON.stringify(u))}catch(_){}}
+    // =========================================================================
+    // 1. STATE & DATA INITIALIZATION
+    // =========================================================================
+    const CATALOG_DATA = [
+      {
+        id: "asics-sky",
+        title: "ASICS Metaspeed Sky Paris",
+        category: "RUNNING_PADEL",
+        categoryLabel: "Running & Padel",
+        route: "Tokyo (NRT) → Bandung",
+        arrival: "Tiba 24 Nov",
+        remainingQuota: 1,
+        maxQuota: 6,
+        priceIdr: 3920000,
+        jastiper: "Nadya R. (e-KYC)",
+        image: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDUwIiB2aWV3Qm94PSIwIDAgNjAwIDQ1MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTExMTExIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQTNEOTVCIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIzMDAiIHk9IjIzNSIgZmlsbD0iI2ZmZmZmZiIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDAiIGZvbnQtd2VpZ2h0PSI4MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlJ1bm5pbmc8L3RleHQ+PC9zdmc+",
+      },
+      {
+        id: "babolat-viper",
+        title: "Babolat Technical Viper Padel 2026",
+        category: "RUNNING_PADEL",
+        categoryLabel: "Running & Padel",
+        route: "Singapore → Bandung",
+        arrival: "Tiba 22 Nov",
+        remainingQuota: 3,
+        maxQuota: 6,
+        priceIdr: 4680000,
+        jastiper: "Raka P. (Resident SG)",
+        image: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDUwIiB2aWV3Qm94PSIwIDAgNjAwIDQ1MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMUYyOTM3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQTNEOTVCIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIzMDAiIHk9IjIzNSIgZmlsbD0iI2ZmZmZmZiIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDAiIGZvbnQtd2VpZ2h0PSI4MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlBhZGVsPC90ZXh0Pjwvc3ZnPg==",
+      },
+      {
+        id: "kpop-lightstick",
+        title: "Official Lightstick Ver.2 + POB Set",
+        category: "KPOP_ANIME",
+        categoryLabel: "K-Pop & Anime",
+        route: "Seoul (ICN) → Bandung",
+        arrival: "Tiba 26 Nov",
+        remainingQuota: 4,
+        maxQuota: 8,
+        priceIdr: 985000,
+        jastiper: "Jisoo K. (Resident KR)",
+        image: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDUwIiB2aWV3Qm94PSIwIDAgNjAwIDQ1MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTExMTExIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQzRCNUZEIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIzMDAiIHk9IjIzNSIgZmlsbD0iI2ZmZmZmZiIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDAiIGZvbnQtd2VpZ2h0PSI4MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkstUG9wICZhbXA7IEFuaW1lPC90ZXh0Pjwvc3ZnPg==",
+      },
+      {
+        id: "proxy-marathon-ticket",
+        title: "Proxy Entry Tokyo Marathon & Fanmeet",
+        category: "PROXY_TICKETING",
+        categoryLabel: "Proxy Ticket",
+        route: "Tokyo → Digital + Wristband BDG",
+        arrival: "Konfirmasi 24 Jam",
+        remainingQuota: 2,
+        maxQuota: 6,
+        priceIdr: 2850000,
+        jastiper: "Kenji T. (Resident JP)",
+        image: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDUwIiB2aWV3Qm94PSIwIDAgNjAwIDQ1MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMUYyOTM3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkJCRjI0Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIzMDAiIHk9IjIzNSIgZmlsbD0iI2ZmZmZmZiIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDAiIGZvbnQtd2VpZ2h0PSI4MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlByb3h5IFRpY2tldDwvdGV4dD48L3N2Zz4=",
+      },
+    ];
+
+    const LEGAL_DOCUMENTS = {
+      PRIVACY: {
+        title: "Kebijakan Privasi & Pemrosesan Data Biometrik (UU PDP No. 27/2022)",
+        html: `
+          <p><strong>1. Pengendali Data Pribadi:</strong> PT Yutitip Teknologi Nusantara (yutitip.id) memproses data pribadi dan data biometrik Anda berdasarkan persetujuan eksplisit sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP).</p>
+          <p><strong>2. Tujuan Pemrosesan e-KYC & Biometrik:</strong> Foto kartu identitas (e-KTP/Paspor) dan pemindaian wajah liveness digunakan secara eksklusif untuk pencegahan penipuan, kepatuhan anti-pencucian uang (APU-PPT) mitra Penyedia Jasa Pembayaran (PJP), dan perlindungan dana Escrow.</p>
+          <p><strong>3. Kebijakan Retensi & Auto-Purge H+14:</strong> Salinan tiket penerbangan pergi-pulang (PP) dan nomor identitas sensitif dienkripsi dengan standar AES-256 dan akan <strong>dihapus secara permanen otomatis pada H+14</strong> setelah transaksi berstatus selesai atau dana dikembalikan.</p>
+          <p><strong>4. Hak Subjek Data:</strong> Anda berhak mengakses, memperbarui, menarik persetujuan, atau mengajukan penghapusan akun kapan saja melalui pusat privasi Yutitip.</p>
+        `,
+      },
+      TERMS: {
+        title: "Syarat & Ketentuan Layanan Flight-Locked Escrow (PJP Bank Indonesia)",
+        html: `
+          <p><strong>1. Mekanisme Penahanan Dana Escrow:</strong> Seluruh pembayaran Shopper ditampung pada rekening bersama Penyedia Jasa Pembayaran (PJP) berlisensi Bank Indonesia. Dana tidak diteruskan ke Jastiper sebelum seluruh tahapan verifikasi terpenuhi.</p>
+          <p><strong>2. Standar Verifikasi QC-3 (< 90 Menit):</strong> Jastiper wajib mengunggah foto struk kasir asli dan video live kondisi barang dengan koordinat geotag toko di luar negeri. Tim Squad 2 memverifikasi bukti dalam batas SLA 90 menit.</p>
+          <p><strong>3. Serah Terima O2O Green Drop-Point Bandung:</strong> Pelepasan dana ke Jastiper terjadi secara otomatis setelah kode pengambilan divalidasi di Drop-Point Bandung (GOR Saparua, Gasibu, Dago-Riau) atau resi kurir Biteship terkonfirmasi diterima.</p>
+          <p><strong>4. Transparansi Kurs & Biaya:</strong> Harga barang dalam mata uang asing dikonversi menggunakan Kurs Tengah BI ditambah FX Buffer +1,5% untuk melindungi transaksi dari fluktuasi valuta asing.</p>
+        `,
+      },
+      CUSTOMS: {
+        title: "Deklarasi Safe-Harbor Kepabeanan & Moratorium Resale Tiket",
+        html: `
+          <p><strong>1. Kepatuhan Barang Bawaan Penumpang (Bea Cukai):</strong> Yutitip menerapkan pembatasan otomatis maksimal <strong>6 hingga 8 unit barang sejenis</strong> per slot penerbangan untuk memastikan kepatuhan terhadap ketentuan barang bawaan pribadi penumpang (<em>personal use</em>).</p>
+          <p><strong>2. Larangan Barang Terlarang & Terbatas (Lartas):</strong> Pengguna dilarang keras menitipkan atau membawa narkotika, psikotropika, senjata, obat-obatan tanpa izin BPOM, maupun barang ilegal lainnya.</p>
+          <p><strong>3. Moratorium Secondary Ticket Resale (180 Hari):</strong> Untuk kategori Proxy Ticketing (konser, fanmeet, slot lomba lari), pemesan wajib mencantumkan identitas pemegang tiket (NIK/Paspor) dan dilarang memperjualbelikan ulang tiket antar-pengguna selama 180 hari pertama operasional.</p>
+        `,
+      },
+    };
+
+    let currentUser = null;
+    let activeModalItem = null;
+    let generatedLoginOtp = "482910";
+    let generatedRegOtp = "739204";
+    let uploadedIdCardDataUrl = "";
+    let capturedSelfieDataUrl = "";
+    let webcamStream = null;
+    let jastiperBalance = 5400000;
+
+    let userOrders = [
+      {
+        invoice: "YTP-20261119-8821",
+        title: "ASICS Metaspeed Sky Paris (27.0 cm)",
+        route: "Tokyo (NRT) → GOR Saparua Bandung",
+        amount: 3920000,
+        status: "ESCROW_LOCKED",
+        qrToken: "QR-BDG-SAPARUA-8821",
+      },
+    ];
+
+    function formatIdr(num) {
+      return "Rp " + Math.round(num).toLocaleString("id-ID");
+    }
+
+    // =========================================================================
+    // 2. NAVIGATION & VIEW ROUTER
+    // =========================================================================
+    function navigateView(viewName, preselectRole = null) {
+      document.querySelectorAll(".app-view").forEach((el) => el.classList.add("hidden"));
+
+      if (viewName === "home") {
+        document.getElementById("view-home").classList.remove("hidden");
+      } else if (viewName === "login") {
+        document.getElementById("view-login").classList.remove("hidden");
+      } else if (viewName === "register") {
+        document.getElementById("view-register").classList.remove("hidden");
+        goToRegStep(1);
+        if (preselectRole) {
+          const radio = document.querySelector(`input[name="regRole"][value="${preselectRole}"]`);
+          if (radio) radio.checked = true;
+        }
+      } else if (viewName === "shopper-app") {
+        document.getElementById("view-shopper-app").classList.remove("hidden");
+        renderShopperOrders();
+      } else if (viewName === "jastiper-app") {
+        document.getElementById("view-jastiper-app").classList.remove("hidden");
+        renderJastiperTasks();
+      } else if (viewName === "profile") {
+        document.getElementById("view-profile").classList.remove("hidden");
+        renderProfileView();
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      lucide.createIcons();
+    }
+
+    function scrollToSection(id) {
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      }, 60);
+    }
+
+    function openActiveWorkspace() {
+      if (!currentUser) {
+        navigateView("login");
+        return;
+      }
+      navigateView(currentUser.role === "JASTIPER" ? "jastiper-app" : "shopper-app");
+    }
+
+    // =========================================================================
+    // 3. DUAL-PERSONA SWITCHER
+    // =========================================================================
+    function switchPersona(mode) {
+      const body = document.getElementById("app-body");
+      const heroShopper = document.getElementById("hero-shopper");
+      const heroJastiper = document.getElementById("hero-jastiper");
+      const btnShopper = document.getElementById("btn-mode-shopper");
+      const btnJastiper = document.getElementById("btn-mode-jastiper");
+
+      if (mode === "shopper") {
+        body.style.backgroundColor = "#F7F8F5";
+        if (heroShopper && heroJastiper) {
+          heroShopper.classList.remove("hidden");
+          heroShopper.classList.add("grid");
+          heroJastiper.classList.add("hidden");
+          heroJastiper.classList.remove("grid");
+        }
+        btnShopper.className = "px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 bg-[#A3D95B] text-[#111111] shadow-xs";
+        btnJastiper.className = "px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 text-neutral-600 hover:text-black";
+        if (currentUser) {
+          currentUser.role = "SHOPPER";
+          syncAuthHeader();
+          if (!document.getElementById("view-home").classList.contains("hidden")) return;
+          navigateView("shopper-app");
+        }
+      } else {
+        body.style.backgroundColor = "#F8F9FC";
+        if (heroShopper && heroJastiper) {
+          heroShopper.classList.add("hidden");
+          heroShopper.classList.remove("grid");
+          heroJastiper.classList.remove("hidden");
+          heroJastiper.classList.add("grid");
+        }
+        btnJastiper.className = "px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 bg-[#5B5CE6] text-white shadow-xs";
+        btnShopper.className = "px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 text-neutral-600 hover:text-black";
+        if (currentUser) {
+          currentUser.role = "JASTIPER";
+          syncAuthHeader();
+          if (!document.getElementById("view-home").classList.contains("hidden")) return;
+          navigateView("jastiper-app");
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. AUTHENTICATION: LOGIN (OTP & EMAIL/PASSWORD)
+    // =========================================================================
+    function switchLoginMethod(method) {
+      const tabOtp = document.getElementById("tab-login-otp");
+      const tabPwd = document.getElementById("tab-login-pwd");
+      const formOtp = document.getElementById("login-form-otp");
+      const formPwd = document.getElementById("login-form-pwd");
+
+      if (method === "OTP") {
+        tabOtp.className = "py-2 rounded-xl text-xs font-extrabold bg-[#111111] text-white transition";
+        tabPwd.className = "py-2 rounded-xl text-xs font-bold text-neutral-600 hover:text-black transition";
+        formOtp.classList.remove("hidden");
+        formPwd.classList.add("hidden");
+      } else {
+        tabPwd.className = "py-2 rounded-xl text-xs font-extrabold bg-[#111111] text-white transition";
+        tabOtp.className = "py-2 rounded-xl text-xs font-bold text-neutral-600 hover:text-black transition";
+        formPwd.classList.remove("hidden");
+        formOtp.classList.add("hidden");
+      }
+    }
+
+    let loginOtpInterval = null;
+    function sendLoginOtp() {
+      const identifier = document.getElementById("login-otp-identifier").value.trim();
+      if (!identifier) {
+        showToast("Masukkan nomor WhatsApp atau Email terdaftar.");
+        return;
+      }
+      generatedLoginOtp = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById("login-otp-code-display").textContent = generatedLoginOtp;
+      document.getElementById("login-otp-hint").classList.remove("hidden");
+
+      let sec = 60;
+      clearInterval(loginOtpInterval);
+      loginOtpInterval = setInterval(() => {
+        sec--;
+        document.getElementById("login-otp-timer").textContent = `00:${String(Math.max(0, sec)).padStart(2, "0")}`;
+        if (sec <= 0) clearInterval(loginOtpInterval);
+      }, 1000);
+
+      showToast(`Kode OTP 6-digit dikirim ke ${identifier}!`);
+    }
+
+    function autofillLoginOtp() {
+      const inputs = document.querySelectorAll(".login-otp-digit");
+      generatedLoginOtp.split("").forEach((digit, idx) => {
+        if (inputs[idx]) inputs[idx].value = digit;
+      });
+    }
+
+    function verifyLoginOtp() {
+      const entered = Array.from(document.querySelectorAll(".login-otp-digit"))
+        .map((i) => i.value)
+        .join("");
+
+      if (entered.length < 6) {
+        showToast("Masukkan lengkap 6 digit kode OTP.");
+        return;
+      }
+
+      const savedUser = readUser();
+      if (savedUser) {
+        loginSuccess(savedUser);
+      } else {
+        quickDemoLogin("SHOPPER");
+      }
+    }
+
+    function handlePasswordLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const savedUser = readUser();
+
+      if (savedUser && savedUser.email === email) {
+        loginSuccess(savedUser);
+      } else {
+        quickDemoLogin(email.includes("jastip") ? "JASTIPER" : "SHOPPER");
+      }
+    }
+
+    function quickDemoLogin(role) {
+      const demoUser = {
+        fullName: role === "JASTIPER" ? "Nadya Rahmawati" : "Raka Pratama",
+        email: role === "JASTIPER" ? "nadya.jastip@yutitip.id" : "raka.bandung@yutitip.id",
+        phone: "081220268899",
+        role,
+        idType: "e-KTP",
+        idNumberMasked: "3273••••••••8899",
+        city: "Kota Bandung (Hub GOR Saparua)",
+        ekycVerified: true,
+        idCardImg: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MjAiIGhlaWdodD0iMjUwIiB2aWV3Qm94PSIwIDAgNDIwIDI1MCI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iI0VGRUZFRiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMSIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSI+ZS1LVFAgVmVyaWZpZWQgQUVTLTI1NjwvdGV4dD48L3N2Zz4=",
+        selfieImg: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MjAiIGhlaWdodD0iMjUwIiB2aWV3Qm94PSIwIDAgNDIwIDI1MCI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iIzExMTExMSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmaWxsPSIjQTNEOTVCIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMSIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSI+QmlvbWV0cmljIExpdmVuZXNzIDk5LjYlPC90ZXh0Pjwvc3ZnPg==",
+      };
+      loginSuccess(demoUser);
+    }
+
+    function loginSuccess(user) {
+      currentUser = user;
+      writeUser(user);
+      syncAuthHeader();
+      switchPersona(user.role === "JASTIPER" ? "jastiper" : "shopper");
+      navigateView(user.role === "JASTIPER" ? "jastiper-app" : "shopper-app");
+      showToast(`Selamat datang, ${user.fullName}! Sesi terproteksi e-KYC aktif.`);
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      syncAuthHeader();
+      navigateView("home");
+      showToast("Anda telah keluar dari akun Yutitip.");
+    }
+
+    function syncAuthHeader() {
+      const guestCtrl = document.getElementById("guest-auth-controls");
+      const userCtrl = document.getElementById("user-auth-controls");
+      if (currentUser) {
+        guestCtrl.classList.add("hidden");
+        userCtrl.classList.remove("hidden");
+        userCtrl.classList.add("flex");
+        document.getElementById("header-user-name").textContent = currentUser.fullName.split(" ")[0];
+        document.getElementById("header-user-avatar").textContent = currentUser.fullName.charAt(0).toUpperCase();
+        document.getElementById("header-workspace-label").textContent =
+          currentUser.role === "JASTIPER" ? "Bento Jastiper" : "Order Escrow";
+      } else {
+        guestCtrl.classList.remove("hidden");
+        userCtrl.classList.add("hidden");
+        userCtrl.classList.remove("flex");
+      }
+    }
+
+    // =========================================================================
+    // 5. MULTI-STEP REGISTRATION, ID CARD UPLOAD & BIOMETRIC FACE LIVENESS
+    // =========================================================================
+    function goToRegStep(step) {
+      if (step === 2) {
+        const name = document.getElementById("reg-fullname").value.trim();
+        const phone = document.getElementById("reg-phone").value.trim();
+        const email = document.getElementById("reg-email").value.trim();
+        const pwd = document.getElementById("reg-password").value;
+        const cPrivacy = document.getElementById("consent-privacy").checked;
+        const cTerms = document.getElementById("consent-terms").checked;
+        const cCustoms = document.getElementById("consent-customs").checked;
+
+        if (!name || !phone || !email || pwd.length < 6) {
+          showToast("Lengkapi Nama, WhatsApp, Email, dan Kata Sandi terlebih dahulu.");
+          return;
+        }
+        if (!cPrivacy || !cTerms || !cCustoms) {
+          showToast("Wajib menyetujui Kebijakan Privasi (UU PDP), S&K Escrow, dan Deklarasi Kepabeanan!");
+          return;
+        }
+      }
+
+      if (step === 3) {
+        const idNum = document.getElementById("reg-id-number").value.trim();
+        const addr = document.getElementById("reg-address").value.trim();
+        if (idNum.length < 6 || !addr) {
+          showToast("Masukkan Nomor NIK/Paspor dan Alamat Domisili lengkap.");
+          return;
+        }
+        if (!uploadedIdCardDataUrl) {
+          generateSampleIdCard();
+        }
+      }
+
+      if (step === 4) {
+        if (!capturedSelfieDataUrl) {
+          showToast("Selesaikan pemindaian wajah biometrik terlebih dahulu.");
+          return;
+        }
+        stopLivenessCamera();
+        const phone = document.getElementById("reg-phone").value.trim();
+        document.getElementById("reg-otp-phone-display").textContent = phone;
+        generatedRegOtp = String(Math.floor(100000 + Math.random() * 900000));
+        document.getElementById("reg-otp-code-display").textContent = generatedRegOtp;
+      }
+
+      for (let i = 1; i <= 4; i++) {
+        const stepPanel = document.getElementById(`reg-step-${i}`);
+        const bar = document.getElementById(`step-bar-${i}`);
+        const lbl = document.getElementById(`step-lbl-${i}`);
+        if (i === step) {
+          stepPanel.classList.remove("hidden");
+        } else {
+          stepPanel.classList.add("hidden");
+        }
+        bar.className = i <= step ? "h-2 rounded-full bg-[#111111] transition-all" : "h-2 rounded-full bg-neutral-200 transition-all";
+        lbl.className = i <= step ? "text-[#111111]" : "text-neutral-400";
+      }
+      document.getElementById("reg-step-badge").textContent = `Langkah ${step} dari 4`;
+      lucide.createIcons();
+    }
+
+    function handleIdCardUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        uploadedIdCardDataUrl = e.target.result;
+        document.getElementById("id-card-preview-img").src = uploadedIdCardDataUrl;
+        document.getElementById("id-card-preview-box").classList.remove("hidden");
+        document.getElementById("id-card-placeholder").classList.add("hidden");
+        showToast("Foto kartu identitas berhasil diunggah & dienkripsi!");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function generateSampleIdCard() {
+      const name = document.getElementById("reg-fullname").value.trim() || "NADYA RAHMAWATI";
+      const idType = document.getElementById("reg-id-type").value;
+      const canvas = document.createElement("canvas");
+      canvas.width = 480;
+      canvas.height = 290;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#E0F2FE";
+      ctx.fillRect(0, 0, 480, 290);
+      ctx.fillStyle = "#0369A1";
+      ctx.fillRect(0, 0, 480, 48);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 16px Inter, sans-serif";
+      ctx.fillText(`REPUBLIK INDONESIA — ${idType} TERVERIFIKASI`, 20, 30);
+
+      ctx.fillStyle = "#0F172A";
+      ctx.font = "bold 15px monospace";
+      ctx.fillText("NIK : 3273015405990008", 24, 85);
+      ctx.font = "bold 14px Inter, sans-serif";
+      ctx.fillText(`NAMA: ${name.toUpperCase()}`, 24, 118);
+      ctx.fillText("KOTA BANDUNG, JAWA BARAT", 24, 148);
+      ctx.fillStyle = "#047857";
+      ctx.fillText("✓ OCR & HASH VERIFIED (AES-256)", 24, 245);
+
+      ctx.fillStyle = "#94A3B8";
+      ctx.fillRect(350, 75, 100, 125);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 12px Inter, sans-serif";
+      ctx.fillText("FOTO ID", 374, 142);
+
+      uploadedIdCardDataUrl = canvas.toDataURL("image/png");
+      document.getElementById("id-card-preview-img").src = uploadedIdCardDataUrl;
+      document.getElementById("id-card-preview-box").classList.remove("hidden");
+      document.getElementById("id-card-placeholder").classList.add("hidden");
+      showToast("Kartu identitas demo berhasil dimuat.");
+    }
+
+    async function startLivenessCamera() {
+      const video = document.getElementById("liveness-video");
+      const canvas = document.getElementById("liveness-canvas");
+      const placeholder = document.getElementById("liveness-placeholder");
+      const overlay = document.getElementById("liveness-overlay");
+      const captureBtn = document.getElementById("btn-capture-selfie");
+
+      try {
+        webcamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        video.srcObject = webcamStream;
+        video.classList.remove("hidden");
+        canvas.classList.add("hidden");
+        placeholder.classList.add("hidden");
+        overlay.classList.remove("hidden");
+        captureBtn.classList.remove("hidden");
+        document.getElementById("liveness-status-badge").textContent = "Kamera Aktif";
+        document.getElementById("liveness-instruction").textContent =
+          "Instruksi Liveness: Hadap lurus ke kamera, kedipkan mata, lalu klik 'Ambil Foto & Verifikasi Muka'.";
+      } catch (err) {
+        showToast("Akses kamera tidak tersedia/ditolak. Gunakan tombol 'Simulasi Liveness Demo'.");
+      }
+    }
+
+    function captureLivenessSelfie() {
+      const video = document.getElementById("liveness-video");
+      const canvas = document.getElementById("liveness-canvas");
+      canvas.width = video.videoWidth || 400;
+      canvas.height = video.videoHeight || 300;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      capturedSelfieDataUrl = canvas.toDataURL("image/png");
+      video.classList.add("hidden");
+      canvas.classList.remove("hidden");
+      document.getElementById("liveness-overlay").classList.add("hidden");
+      document.getElementById("liveness-status-badge").textContent = "✓ Liveness Match 99.4%";
+      document.getElementById("liveness-instruction").textContent = "Verifikasi biometrik wajah cocok dengan foto kartu identitas!";
+      stopLivenessCamera();
+      showToast("Biometric Face Liveness berhasil diverifikasi!");
+    }
+
+    function simulateBiometricSuccess() {
+      const canvas = document.getElementById("liveness-canvas");
+      canvas.width = 400;
+      canvas.height = 300;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#18181B";
+      ctx.fillRect(0, 0, 400, 300);
+      ctx.strokeStyle = "#A3D95B";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(200, 140, 72, 95, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#A3D95B";
+      ctx.font = "bold 14px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("BIOMETRIC LIVENESS VERIFIED", 200, 265);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "12px monospace";
+      ctx.fillText("Face Match Score: 99.6% • Passive Liveness OK", 200, 284);
+
+      capturedSelfieDataUrl = canvas.toDataURL("image/png");
+      document.getElementById("liveness-placeholder").classList.add("hidden");
+      document.getElementById("liveness-video").classList.add("hidden");
+      canvas.classList.remove("hidden");
+      document.getElementById("liveness-status-badge").textContent = "✓ Liveness Match 99.6%";
+      document.getElementById("liveness-instruction").textContent = "Pemindaian biometrik wajah selesai. Silakan lanjut ke verifikasi OTP.";
+      showToast("Simulasi Biometric Liveness sukses!");
+    }
+
+    function stopLivenessCamera() {
+      if (webcamStream) {
+        webcamStream.getTracks().forEach((t) => t.stop());
+        webcamStream = null;
+      }
+    }
+
+    function autofillRegOtp() {
+      const inputs = document.querySelectorAll(".reg-otp-digit");
+      generatedRegOtp.split("").forEach((digit, idx) => {
+        if (inputs[idx]) inputs[idx].value = digit;
+      });
+    }
+
+    function completeRegistration() {
+      const entered = Array.from(document.querySelectorAll(".reg-otp-digit"))
+        .map((i) => i.value)
+        .join("");
+
+      if (entered.length < 6) {
+        showToast("Masukkan lengkap 6 digit kode OTP verifikasi.");
+        return;
+      }
+
+      const role = document.querySelector('input[name="regRole"]:checked').value;
+      const fullName = document.getElementById("reg-fullname").value.trim();
+      const email = document.getElementById("reg-email").value.trim();
+      const phone = document.getElementById("reg-phone").value.trim();
+      const idType = document.getElementById("reg-id-type").value;
+      const rawId = document.getElementById("reg-id-number").value.trim();
+      const city = document.getElementById("reg-city").value;
+
+      const newUser = {
+        fullName,
+        email,
+        phone,
+        role,
+        idType,
+        idNumberMasked: `${rawId.slice(0, 4)}••••••••${rawId.slice(-4)}`,
+        city,
+        ekycVerified: true,
+        idCardImg: uploadedIdCardDataUrl,
+        selfieImg: capturedSelfieDataUrl,
+      };
+
+      loginSuccess(newUser);
+    }
+
+    // =========================================================================
+    // 6. CATALOG, CHECKOUT ESCROW & WORKSPACE RENDERERS
+    // =========================================================================
+    function renderCatalog(filterCat = "ALL") {
+      const grid = document.getElementById("catalog-grid");
+      const items = filterCat === "ALL" ? CATALOG_DATA : CATALOG_DATA.filter((i) => i.category === filterCat);
+
+      grid.innerHTML = items
+        .map((item) => {
+          const isSoldOut = item.remainingQuota <= 0;
+          return `
+            <div class="bg-white rounded-[24px] p-3.5 border border-black/5 bento-shadow flex flex-col justify-between group">
+              <div>
+                <div class="relative aspect-[4/3] rounded-[18px] bg-[#EFEFEF] overflow-hidden">
+                  <img
+                    src="${item.image}"
+                    alt="${item.title}"
+                    onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDUwIiB2aWV3Qm94PSIwIDAgNjAwIDQ1MCI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iI0VGRUZFRiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzMCIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSI+WXV0aXRpcCBJdGVtPC90ZXh0Pjwvc3ZnPg=='"
+                    class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                  />
+                  <span class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-xs text-[#111111] text-[10px] font-bold px-2.5 py-1 rounded-full">
+                    ${item.categoryLabel}
+                  </span>
+                  <span class="absolute bottom-2.5 left-2.5 ${isSoldOut ? "bg-rose-600" : "bg-[#111111]/90"} text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
+                    ${isSoldOut ? "Kuota Bea Cukai Penuh" : `Sisa ${item.remainingQuota}/${item.maxQuota} slot`}
+                  </span>
+                </div>
+                <div class="mt-3 px-1">
+                  <div class="flex items-center justify-between text-[11px] font-semibold text-neutral-500">
+                    <span>${item.route}</span>
+                    <span class="text-emerald-700 font-bold">${item.arrival}</span>
+                  </div>
+                  <h3 class="font-extrabold text-sm text-[#111111] mt-1 line-clamp-2">${item.title}</h3>
+                  <p class="text-[11px] text-neutral-500 mt-1">Jastiper: ${item.jastiper}</p>
+                </div>
+              </div>
+
+              <div class="mt-3.5 pt-3 border-t border-neutral-100 px-1 flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] text-neutral-400 block">Estimasi Escrow</span>
+                  <span class="font-black text-sm text-[#111111]">${formatIdr(item.priceIdr)}</span>
+                </div>
+                <button
+                  onclick="openCheckoutModal('${item.id}')"
+                  ${isSoldOut ? "disabled" : ""}
+                  class="px-3.5 py-2 rounded-full text-xs font-extrabold transition ${
+                    isSoldOut
+                      ? "bg-neutral-200 text-neutral-400 cursor-not-allowed"
+                      : "bg-[#A3D95B] hover:bg-[#92C94A] text-[#111111] active:scale-95"
+                  }"
+                >
+                  ${isSoldOut ? "Penuh" : "Lock Escrow"}
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function filterCatalog(cat) {
+      document.querySelectorAll(".cat-pill").forEach((btn) => {
+        btn.className =
+          btn.dataset.cat === cat
+            ? "cat-pill px-4 py-2 rounded-full text-xs font-bold bg-[#111111] text-white transition shrink-0"
+            : "cat-pill px-4 py-2 rounded-full text-xs font-bold bg-white text-[#111111] border border-neutral-200 hover:border-black transition shrink-0";
+      });
+      renderCatalog(cat);
+    }
+
+    function openCheckoutModal(itemId) {
+      const item = CATALOG_DATA.find((i) => i.id === itemId);
+      if (!item || item.remainingQuota <= 0) return;
+
+      activeModalItem = item;
+      document.getElementById("modal-item-img").src = item.image;
+      document.getElementById("modal-item-title").textContent = item.title;
+      document.getElementById("modal-item-route").textContent = `${item.route} • ${item.arrival}`;
+      document.getElementById("modal-item-quota").textContent = `Sisa ${item.remainingQuota}/${item.maxQuota} Slot Bea Cukai`;
+      document.getElementById("modal-item-price").textContent = formatIdr(item.priceIdr);
+
+      const proxyFields = document.getElementById("proxy-ticket-fields");
+      if (item.category === "PROXY_TICKETING") {
+        proxyFields.classList.remove("hidden");
+      } else {
+        proxyFields.classList.add("hidden");
+      }
+
+      const modal = document.getElementById("checkout-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeCheckoutModal() {
+      const modal = document.getElementById("checkout-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function confirmEscrowBooking() {
+      if (!activeModalItem) return;
+
+      if (activeModalItem.category === "PROXY_TICKETING") {
+        const name = document.getElementById("ticket-holder-name").value.trim();
+        const idNum = document.getElementById("ticket-holder-id").value.trim();
+        if (!name || !idNum) {
+          showToast("Wajib isi Nama Lengkap & NIK/Paspor untuk kategori Proxy Ticket!");
+          return;
+        }
+      }
+
+      activeModalItem.remainingQuota = Math.max(0, activeModalItem.remainingQuota - 1);
+      const hub = document.getElementById("modal-droppoint-hub").value.split(" (")[0];
+      const newInvoice = `YTP-20261119-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      userOrders.unshift({
+        invoice: newInvoice,
+        title: activeModalItem.title,
+        route: `${activeModalItem.route.split("→")[0]} → ${hub} Bandung`,
+        amount: activeModalItem.priceIdr,
+        status: "ESCROW_LOCKED",
+        qrToken: `QR-BDG-${Math.floor(100000 + Math.random() * 900000)}`,
+      });
+
+      renderCatalog();
+      closeCheckoutModal();
+
+      if (!currentUser) {
+        quickDemoLogin("SHOPPER");
+      } else {
+        navigateView("shopper-app");
+      }
+      showToast(`Dana ${formatIdr(activeModalItem.priceIdr)} dikunci di Escrow! Kuota Bea Cukai diamankan.`);
+    }
+
+    function renderShopperOrders() {
+      if (currentUser) {
+        document.getElementById("shopper-dash-name").textContent = currentUser.fullName;
+      }
+      document.getElementById("shopper-orders-count").textContent = `${userOrders.length} Pesanan`;
+
+      const list = document.getElementById("shopper-orders-list");
+      list.innerHTML = userOrders
+        .map((ord) => {
+          const isQcReady = ord.status === "QC_VERIFIED";
+          return `
+            <div class="bg-[#F7F8F5] rounded-2xl p-4 border border-black/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono text-[11px] font-bold text-neutral-500">${ord.invoice}</span>
+                  <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${
+                    isQcReady ? "bg-emerald-100 text-emerald-800" : "bg-[#A3D95B]/40 text-[#111111]"
+                  }">
+                    ${isQcReady ? "✓ QC-3 Verified (Siap di Drop-Point)" : "🔒 ESCROW_LOCKED (Siap Dibelanjakan)"}
+                  </span>
+                </div>
+                <p class="font-extrabold text-sm text-[#111111]">${ord.title}</p>
+                <p class="text-xs text-neutral-500">${ord.route}</p>
+              </div>
+              <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2">
+                <span class="font-black text-sm">${formatIdr(ord.amount)}</span>
+                <button onclick="showToast('Token QR Drop-Point Bandung: ${ord.qrToken} (Tunjukkan ke petugas hub)')" class="px-3.5 py-1.5 rounded-full bg-[#111111] text-white text-[11px] font-bold">
+                  Tampilkan QR Drop-Point
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderJastiperTasks() {
+      if (currentUser) {
+        document.getElementById("jastiper-dash-name").textContent = currentUser.fullName.split(" ")[0];
+      }
+      document.getElementById("jastiper-wallet-balance").textContent = formatIdr(jastiperBalance);
+
+      const list = document.getElementById("jastiper-tasks-list");
+      list.innerHTML = userOrders
+        .map((ord, idx) => {
+          const isVerified = ord.status === "QC_VERIFIED";
+          return `
+            <div class="bg-[#F8F9FC] rounded-2xl p-4 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-[11px] font-bold text-slate-500">${ord.invoice}</span>
+                  <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                    isVerified ? "bg-emerald-100 text-emerald-700" : "bg-indigo-100 text-[#5B5CE6]"
+                  }">
+                    ${isVerified ? "QC-3 Verified" : "Dana Terkunci"}
+                  </span>
+                </div>
+                <p class="font-extrabold text-xs text-[#18181B] mt-1">${ord.title}</p>
+                <p class="text-[11px] text-slate-500">${ord.route}</p>
+              </div>
+              <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2">
+                <span class="font-extrabold text-xs">${formatIdr(ord.amount)}</span>
+                <button
+                  onclick="advanceOrderQc(${idx})"
+                  ${isVerified ? "disabled" : ""}
+                  class="px-3.5 py-2 rounded-full text-[11px] font-bold transition ${
+                    isVerified
+                      ? "bg-emerald-600 text-white cursor-default"
+                      : "bg-[#18181B] hover:bg-zinc-800 text-white"
+                  }"
+                >
+                  ${isVerified ? "✓ Struk & Geotag Terverifikasi" : "+ Upload Struk & Video Geotag"}
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function advanceOrderQc(index) {
+      userOrders[index].status = "QC_VERIFIED";
+      renderJastiperTasks();
+      showToast("Struk kasir & video live geotag lulus QC-3 (< 90 menit)!");
+    }
+
+    function renderProfileView() {
+      if (!currentUser) return;
+      document.getElementById("profile-avatar").textContent = currentUser.fullName.charAt(0).toUpperCase();
+      document.getElementById("profile-fullname").textContent = currentUser.fullName;
+      document.getElementById("profile-role-email").textContent = `${currentUser.role} • ${currentUser.email}`;
+      document.getElementById("profile-phone").textContent = currentUser.phone;
+      document.getElementById("profile-id-info").textContent = `${currentUser.idType} • ${currentUser.idNumberMasked}`;
+      document.getElementById("profile-city").textContent = currentUser.city;
+      if (currentUser.idCardImg) document.getElementById("profile-id-img").src = currentUser.idCardImg;
+      if (currentUser.selfieImg) document.getElementById("profile-selfie-img").src = currentUser.selfieImg;
+    }
+
+    // =========================================================================
+    // 7. LIVE ESCROW CALCULATOR & MODALS
+    // =========================================================================
+    const BI_RATES = { JPY: 105.5, KRW: 11.6, SGD: 11950, THB: 465 };
+
+    function recalculateEscrow() {
+      const currency = document.getElementById("calc-currency").value;
+      const unitPrice = Math.max(0, parseFloat(document.getElementById("calc-price").value) || 0);
+      const qty = Math.min(6, Math.max(1, parseInt(document.getElementById("calc-qty").value) || 1));
+      const feeTier = document.querySelector('input[name="feeTier"]:checked').value;
+      const useDropPoint = document.getElementById("calc-droppoint").checked;
+      const usePouch = document.getElementById("calc-pouch").checked;
+
+      const biRate = BI_RATES[currency];
+      const bufferedRate = biRate * 1.015;
+      const baseIdr = Math.ceil(unitPrice * qty * bufferedRate);
+
+      let buyerRate = 0.06;
+      let sellerRate = 0.0;
+      if (feeTier === "NORMAL") {
+        buyerRate = 0.05;
+        sellerRate = 0.07;
+      } else if (feeTier === "VIP") {
+        buyerRate = 0.05;
+        sellerRate = 0.06;
+      }
+
+      const buyerFee = Math.round(baseIdr * buyerRate);
+      const sellerFee = Math.round(baseIdr * sellerRate);
+      const shippingIdr = useDropPoint ? 0 : 22000;
+      const dropPointDisc = useDropPoint ? 10000 : 0;
+      const pouchDisc = usePouch ? 5000 : 0;
+
+      const totalShopper = Math.max(1000, baseIdr + buyerFee + shippingIdr - dropPointDisc - pouchDisc);
+      const netJastiper = Math.max(0, baseIdr - sellerFee);
+
+      document.getElementById("out-rate-badge").textContent = `Kurs +1,5%: Rp ${bufferedRate.toLocaleString("id-ID", { maximumFractionDigits: 2 })}`;
+      document.getElementById("out-base-idr").textContent = formatIdr(baseIdr);
+      document.getElementById("out-buyer-fee-label").textContent = `Escrow Buyer Fee (${Math.round(buyerRate * 100)}%)`;
+      document.getElementById("out-buyer-fee").textContent = formatIdr(buyerFee);
+      document.getElementById("out-shipping").textContent = useDropPoint ? "Rp 0 (Drop-Point Bandung)" : formatIdr(shippingIdr);
+
+      document.getElementById("row-droppoint-disc").style.display = useDropPoint ? "flex" : "none";
+      document.getElementById("row-pouch-disc").style.display = usePouch ? "flex" : "none";
+
+      document.getElementById("out-total-shopper").textContent = formatIdr(totalShopper);
+      document.getElementById("out-net-jastiper").textContent = formatIdr(netJastiper);
+      document.getElementById("out-seller-fee-note").textContent =
+        sellerRate === 0 ? "Seller Fee 0% (Promo 90 Hari)" : `Potongan Komisi ${Math.round(sellerRate * 100)}%`;
+    }
+
+    function openLegalModal(docKey) {
+      const doc = LEGAL_DOCUMENTS[docKey];
+      if (!doc) return;
+      document.getElementById("legal-modal-title").textContent = doc.title;
+      document.getElementById("legal-modal-content").innerHTML = doc.html;
+      const modal = document.getElementById("legal-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeLegalModal() {
+      const modal = document.getElementById("legal-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function openBountyModal() {
+      const modal = document.getElementById("bounty-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeBountyModal() {
+      const modal = document.getElementById("bounty-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function submitBountyRequest() {
+      const title = document.getElementById("bounty-title").value.trim();
+      if (!title) {
+        showToast("Masukkan nama barang incaranmu terlebih dahulu.");
+        return;
+      }
+      closeBountyModal();
+      showToast(`Bounty "${title}" dipublikasikan ke Jastiper e-KYC aktif!`);
+      document.getElementById("bounty-title").value = "";
+    }
+
+    function openAddFlightModal() {
+      const modal = document.getElementById("flight-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeAddFlightModal() {
+      const modal = document.getElementById("flight-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveNewFlightSlot() {
+      const origin = document.getElementById("new-flight-origin").value;
+      const date = document.getElementById("new-flight-date").value;
+      document.getElementById("jastiper-active-route").textContent = `${origin} (${date})`;
+      closeAddFlightModal();
+      showToast("Slot penerbangan baru aktif dengan kuota Bea Cukai & jadwal Auto-Purge H+14!");
+    }
+
+    function openPayoutModal() {
+      const modal = document.getElementById("payout-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closePayoutModal() {
+      const modal = document.getElementById("payout-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function confirmJastiperPayout() {
+      const rail = document.getElementById("payout-rail-select").value;
+      closePayoutModal();
+      showToast(`Split-Settlement Escrow diproses via ${rail}!`);
+    }
+
+    // OTP Auto-Advance Input UX
+    function bindOtpAutoAdvance() {
+      document.querySelectorAll(".otp-input").forEach((input, idx, all) => {
+        input.addEventListener("input", () => {
+          if (input.value.length === 1 && idx < all.length - 1) {
+            all[idx + 1].focus();
+          }
+        });
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !input.value && idx > 0) {
+            all[idx - 1].focus();
+          }
+        });
+      });
+    }
+
+    // Live SLA Countdown (< 90m)
+    let slaSeconds = 88 * 60 + 45;
+    setInterval(() => {
+      if (slaSeconds > 0) slaSeconds--;
+      const hrs = String(Math.floor(slaSeconds / 3600)).padStart(2, "0");
+      const mins = String(Math.floor((slaSeconds % 3600) / 60)).padStart(2, "0");
+      const secs = String(slaSeconds % 60).padStart(2, "0");
+      const el = document.getElementById("auth-sla-countdown");
+      if (el) el.textContent = `${hrs}:${mins}:${secs}`;
+    }, 1000);
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast-banner");
+      document.getElementById("toast-message").textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 4200);
+    }
+
+    // INITIALIZE ON LOAD
+    window.addEventListener("DOMContentLoaded", () => {
+      renderCatalog("ALL");
+      recalculateEscrow();
+      bindOtpAutoAdvance();
+      const saved = readUser();
+      if (saved) {
+        currentUser = saved;
+        syncAuthHeader();
+      }
+      lucide.createIcons();
+    });
+  </script>
+<script src="vendor/qrcode.js"></script>
+<script>
+(function(){
+const K='yutitip_hub_db',$=id=>document.getElementById(id),idr=formatIdr,toast=showToast;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let DB=null;try{DB=JSON.parse(localStorage.getItem(K)||'null')}catch(_){}
+DB=DB||{orders:[],bounties:[],slots:[],wallet:0,seq:1};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(DB))}catch(_){}};
+const now=()=>new Date().toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const log=(o,t)=>o.log.push([now(),t]),get=id=>DB.orders.find(o=>o.id===id);
+let ROLE='SHOPPER',pendingSlot=null;
+const ST={UNPAID:['Menunggu pembayaran','bg-amber-100 text-amber-800'],PAY_REVIEW:['Bukti bayar diperiksa Yutitip','bg-orange-100 text-orange-800'],LOCKED:['Dana terkunci, menunggu jastiper','bg-[#A3D95B]/40'],ACCEPTED:['Diterima, jastiper belanja','bg-sky-100 text-sky-800'],QC_REVIEW:['Struk diperiksa admin (QC-3)','bg-violet-100 text-violet-800'],IN_TRANSIT:['Dalam perjalanan ke Bandung','bg-indigo-100 text-indigo-800'],AT_HUB:['Tiba di hub, siap diambil','bg-emerald-100 text-emerald-800'],DONE:['Selesai, dana cair','bg-emerald-200 text-emerald-900'],REFUNDED:['Dibatalkan, dana dikembalikan','bg-neutral-200 text-neutral-700'],EXPIRED:['Kedaluwarsa (tidak dibayar)','bg-neutral-200 text-neutral-700']};
+const STEPS=['UNPAID','PAY_REVIEW','LOCKED','ACCEPTED','QC_REVIEW','IN_TRANSIT','AT_HUB','DONE'];
+const btn=(a,i,l,c)=>`<button data-a="${a}" data-i="${i}" class="px-3.5 py-2 rounded-full text-[11px] font-bold ${c||'bg-[#111111] text-white'}">${l}</button>`;
+const bar=o=>{const i=STEPS.indexOf(o.status);return `<div class="flex gap-1 mt-2">${STEPS.map((s,k)=>`<i class="h-1 flex-1 rounded-full ${k<=i?'bg-[#111111]':'bg-black/10'}"></i>`).join('')}</div>`};
+const card=(o,acts,extra)=>`<div class="bg-[#F7F8F5] rounded-2xl p-4 border border-black/5 space-y-1"><div class="flex items-center gap-2 flex-wrap"><span class="font-mono text-[11px] font-bold text-neutral-500">${o.invoice}</span><span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${ST[o.status][1]}">${ST[o.status][0]}</span></div><p class="font-extrabold text-sm">${esc(o.title)}</p><p class="text-xs text-neutral-500">${esc(o.route)} • ${idr(o.amount)}${o.by?' • Jastiper: '+esc(o.by):''}</p>${bar(o)}${o.note?`<p class="text-xs text-red-600 font-bold">${esc(o.note)}</p>`:''}${extra||''}<p class="text-[10px] text-neutral-400">${esc(o.log[o.log.length-1][1])} (${o.log[o.log.length-1][0]})</p><div class="flex gap-2 flex-wrap pt-1">${acts||''}</div></div>`;
+const img=(s,t)=>s?`<img src="${s}" alt="${t}" class="w-24 h-24 object-cover rounded-xl border border-black/10 mt-1">`:'';
+function mk(p){const o=Object.assign({id:'o'+DB.seq,invoice:'YTP-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+String(1000+DB.seq++),status:'UNPAID',payMethod:'QRIS',uc:Math.floor(100+Math.random()*900),qr:String(Math.floor(100000+Math.random()*900000)),deadline:Date.now()+15*60000,log:[],receipt:'',note:'',by:null},p);log(o,'Pesanan dibuat, menunggu pembayaran');DB.orders.unshift(o);save();return o}
+function sweep(){let ch=0;DB.orders.forEach(o=>{if(o.status==='UNPAID'&&o.deadline<Date.now()){o.status='EXPIRED';log(o,'Batas bayar 15 menit lewat');back(o);ch=1}});if(ch)save()}
+function back(o){const it=typeof CATALOG_DATA!=='undefined'&&CATALOG_DATA.find(i=>i.id===o.itemId);if(it)it.remainingQuota++}
+const me=()=>(typeof currentUser!=='undefined'&&currentUser&&currentUser.fullName)||'Jastiper Demo';
+function shrink(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const r=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.6))};im.onerror=no;im.src=u})}
+function box(id,anchor,title){let e=$(id);if(!e){e=document.createElement('div');e.id=id;e.className='bg-white rounded-[26px] p-5 border border-black/5 space-y-3 mt-4';$(anchor).closest('.bg-white,section,div').parentElement.appendChild(e)}e.dataset.t=title;return e}
+const head=t=>`<h3 class="font-extrabold text-sm">${t}</h3>`;
+const empty=t=>`<p class="text-xs text-neutral-400">${t}</p>`;
+// ---- Shopper
+renderShopperOrders=function(){sweep();if(currentUser)$('shopper-dash-name').textContent=currentUser.fullName;$('shopper-orders-count').textContent=DB.orders.length+' Pesanan';
+$('shopper-orders-list').innerHTML=DB.orders.map(o=>{const a=[];if(o.status==='UNPAID')a.push(btn('pay',o.id,'Bayar sekarang','bg-[#A3D95B] text-[#111111]'));if(['UNPAID','LOCKED'].includes(o.status))a.push(btn('cancel',o.id,'Batalkan & refund','bg-white border border-black/10'));
+let x='';if(o.status==='AT_HUB')x=`<p class="text-xs font-bold bg-white rounded-xl p-2">Kode pengambilan barang: <span class="font-mono text-base tracking-widest">${o.qr}</span> (sebutkan ke petugas hub saat mengambil barang)</p>`;if(['IN_TRANSIT','AT_HUB','DONE'].includes(o.status))x+=`<p class="text-[11px] text-neutral-500">Bukti belanja (lolos QC-3):</p>${img(o.receipt,'Struk')}`;return card(o,a.join(''),x)}).join('')||empty('Belum ada pesanan. Pilih barang di katalog.');
+const e=box('shopper-extra','shopper-orders-list');
+e.innerHTML=head('Bounty saya')+(DB.bounties.map(b=>`<div class="bg-[#F7F8F5] rounded-2xl p-3 text-xs space-y-1"><b>${esc(b.title)}</b> • ${esc(b.country)} • budget ${esc(b.budget||'-')} • <i>${b.status==='OPEN'?'Terbuka':'Sudah jadi pesanan'}</i>${b.offers.map((f,k)=>`<div class="flex items-center justify-between gap-2 bg-white rounded-xl p-2"><span>${esc(f.by)} menawar ${idr(f.price)}</span>${b.status==='OPEN'?btn('choose',b.id+'|'+k,'Pilih & bayar','bg-[#A3D95B] text-[#111111]'):''}</div>`).join('')||(b.status==='OPEN'?'<div class="text-neutral-400">Menunggu tawaran jastiper.</div>':'')}</div>`).join('')||empty('Belum ada bounty. Gunakan tombol Post Bounty.'))+head('Slot penerbangan terbuka')+(DB.slots.filter(s=>s.open).map(s=>`<div class="flex items-center justify-between gap-2 bg-[#F7F8F5] rounded-2xl p-3 text-xs"><span><b>${esc(s.origin)} → Bandung</b> • ${esc(s.date)} • ${esc(s.by)}</span>${btn('slot',s.id,'Titip di slot ini')}</div>`).join('')||empty('Belum ada slot dari jastiper.'))};
+// ---- Jastiper
+renderJastiperTasks=function(){sweep();if(currentUser)$('jastiper-dash-name').textContent=currentUser.fullName.split(' ')[0];$('jastiper-wallet-balance').textContent=idr(DB.wallet);
+const q=DB.orders.filter(o=>o.status==='LOCKED').map(o=>card(o,btn('accept',o.id,'Terima pesanan'))),
+mine=DB.orders.filter(o=>['ACCEPTED','QC_REVIEW','IN_TRANSIT','AT_HUB','DONE'].includes(o.status)).map(o=>{let a='',x='';if(o.status==='ACCEPTED'){a=`<label class="px-3.5 py-2 rounded-full text-[11px] font-bold bg-[#5B5CE6] text-white cursor-pointer">Unggah struk kasir<input type="file" accept="image/*" data-up="${o.id}" class="sr-only"></label>`}if(o.receipt&&['QC_REVIEW','IN_TRANSIT'].includes(o.status))x=img(o.receipt,'Struk');if(o.status==='IN_TRANSIT')a=btn('hubin',o.id,'Tandai tiba di hub');if(o.status==='DONE')x=`<p class="text-xs font-bold text-emerald-700">Dana ${idr(o.itemPrice)} masuk saldo.</p>`;return card(o,a,x)});
+$('jastiper-tasks-list').innerHTML=head('Antrean pesanan baru')+(q.join('')||empty('Tidak ada pesanan baru.'))+head('Pesanan saya')+(mine.join('')||empty('Belum ada pesanan diterima.'));
+const e=box('jastiper-extra','jastiper-tasks-list');
+e.innerHTML=head('Bounty terbuka')+(DB.bounties.filter(b=>b.status==='OPEN').map(b=>{const my=b.offers.find(f=>f.by===me());return `<div class="bg-[#F8F9FC] rounded-2xl p-3 text-xs space-y-1"><b>${esc(b.title)}</b> dari ${esc(b.country)}${b.slotId?' (untuk slot Anda)':''}, budget ${esc(b.budget||'-')}${my?`<div class="text-emerald-700 font-bold">Tawaran terkirim: ${idr(my.price)}</div>`:`<div class="flex gap-2"><input id="of-${b.id}" type="number" placeholder="Harga tawaran (Rp)" class="flex-1 rounded-xl border border-slate-200 px-3 py-1.5">${btn('offer',b.id,'Tawar','bg-[#5B5CE6] text-white')}</div>`}</div>`}).join('')||empty('Belum ada bounty terbuka.'))+head('Slot penerbangan saya')+(DB.slots.map(s=>`<div class="flex items-center justify-between gap-2 bg-[#F8F9FC] rounded-2xl p-3 text-xs"><span><b>${esc(s.origin)} → Bandung</b> • ${esc(s.date)} • ${s.open?'Terbuka':'Ditutup'}</span>${s.open?btn('closeslot',s.id,'Tutup slot','bg-white border border-slate-200'):''}</div>`).join('')||empty('Belum ada slot. Pakai ikon pesawat untuk menambah.'))};
+// ---- Admin
+const av=document.createElement('section');av.id='view-admin-app';av.className='app-view hidden max-w-3xl mx-auto p-4 space-y-4';$('view-shopper-app').parentElement.appendChild(av);
+const PAYR=['Nominal transfer tidak sesuai tagihan','Bukti transfer buram / tidak terbaca','Rekening tujuan bukan rekening Yutitip','Bukti transfer mencurigakan / sudah dipakai','Lainnya'],QCR=['Struk buram / tidak terbaca','Nama barang di struk tidak sesuai pesanan','Nominal di struk tidak sesuai','Tanggal / toko tidak sesuai','Struk mencurigakan (tidak resmi)','Lainnya'];
+const rejUI=(o,k,L)=>`<div class="bg-white rounded-xl p-2 space-y-1.5 w-full"><select id="rs-${o.id}" class="w-full rounded-lg border border-black/10 px-2 py-1.5 text-xs"><option value="">Pilih alasan penolakan...</option>${L.map(r=>`<option>${r}</option>`).join('')}</select><input id="rn-${o.id}" placeholder="Jelaskan apa yang salah dan cara memperbaikinya (wajib)" class="w-full rounded-lg border border-black/10 px-2 py-1.5 text-xs">${btn(k,o.id,'Tolak & kirim penjelasan','bg-red-600 text-white')}</div>`;
+function renderAdmin(){sweep();const pr=DB.orders.filter(o=>o.status==='PAY_REVIEW'),qc=DB.orders.filter(o=>o.status==='QC_REVIEW'),hub=DB.orders.filter(o=>o.status==='AT_HUB');
+av.innerHTML=`<div class="bg-white rounded-[26px] p-5 border border-black/5 space-y-3"><h2 class="font-black text-lg">Admin Yutitip: pembayaran, QC & hub</h2>${head('Verifikasi bukti transfer pembeli')}${pr.map(o=>card(o,btn('payok',o.id,'Setujui, kunci dana','bg-emerald-600 text-white'),`<p class="text-xs">Harus masuk: <b>${idr(o.amount+o.uc)}</b> (kode unik ${o.uc})</p>${img(o.payProof,'Bukti transfer')}${rejUI(o,'payno',PAYR)}`)).join('')||empty('Tidak ada bukti transfer menunggu.')}${head('Antrean verifikasi struk (QC-3)')}${qc.map(o=>card(o,btn('qcok',o.id,'Setujui','bg-emerald-600 text-white'),img(o.receipt,'Struk')+rejUI(o,'qcno',QCR))).join('')||empty('Tidak ada struk menunggu.')}${head('Serah terima di hub Bandung')}${hub.map(o=>card(o,`<input id="tok-${o.id}" inputmode="numeric" maxlength="6" placeholder="Kode pengambilan 6 digit" class="rounded-xl border border-black/10 px-3 py-1.5 text-xs">`+btn('handover',o.id,'Validasi kode & cairkan dana','bg-emerald-600 text-white'))).join('')||empty('Tidak ada barang di hub.')}</div>`}
+// ---- Aksi
+const refresh=()=>{save();if(!$('view-shopper-app').classList.contains('hidden'))renderShopperOrders();if(!$('view-jastiper-app').classList.contains('hidden'))renderJastiperTasks();if(!av.classList.contains('hidden'))renderAdmin()};
+function openPay(id){const o=get(id);if(!o)return;let m=$('pay-modal');if(!m){m=document.createElement('div');m.id='pay-modal';m.className='fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4';document.body.appendChild(m)}
+const pm=o.payMethod||'QRIS',tr=pm==='TRANSFER',rev=o.status==='PAY_REVIEW',fee=o.amount-o.itemPrice+10000,tot=tr?o.amount+o.uc:o.amount,tm=new Date(o.deadline).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),row=(x,y,k)=>`<div class="flex justify-between ${k||''}"><span>${x}</span><b>${y}</b></div>`;
+m.innerHTML=`<div class="bg-white rounded-3xl p-5 w-full max-w-sm max-h-[92vh] overflow-y-auto space-y-3"><h3 class="font-black">Pembayaran ${o.invoice}</h3>${rev?'':`<div class="flex gap-1 bg-[#F7F8F5] p-1 rounded-full text-[11px] font-bold">${[['QRIS','QRIS'],['TRANSFER','Transfer Bank']].map(([k,l])=>`<button data-a="pm" data-i="${o.id}|${k}" class="flex-1 py-1.5 rounded-full ${pm===k?'bg-[#111111] text-white':''}">${l}</button>`).join('')}</div>`}<div class="text-xs space-y-1">${row('Harga barang',idr(o.itemPrice))}${row('Fee escrow 6%',idr(fee))}${row('Diskon Drop-Point','-Rp 10.000')}${tr?row('Kode unik (pencocokan)',idr(o.uc)):''}${row('Total bayar',idr(tot),'text-sm')}</div>${o.note?`<p class="text-xs font-bold text-red-600">${esc(o.note)}</p>`:''}${rev?`<p class="text-xs bg-orange-50 rounded-xl p-3">Bukti transfer sudah diterima. Tim Yutitip sedang memverifikasi.</p>${img(o.payProof,'Bukti transfer')}`:tr?`<div class="bg-[#F7F8F5] rounded-2xl p-3 text-xs space-y-1"><p>Transfer <b>tepat ${idr(tot)}</b> ke:</p><p class="font-mono text-sm font-bold">BCA 1234 5678 90</p><p>a.n. PT Yutitip Premium Concierge <i>(rekening contoh)</i></p></div><label class="block text-center px-4 py-2.5 rounded-full text-xs font-bold bg-[#A3D95B] cursor-pointer">Unggah bukti transfer<input type="file" accept="image/*" data-pf="${o.id}" class="sr-only"></label><p class="text-[11px] text-neutral-500">Dana baru dikunci setelah bukti diverifikasi tim Yutitip. Batas bayar ${tm}.</p>`:`<div id="qr-box" class="mx-auto w-44 h-44"></div><p class="text-[11px] text-center text-neutral-500">Scan dengan e-wallet / m-banking. Berlaku sampai ${tm}. <i>(QR contoh, bukan QRIS asli)</i></p>${btn('paid',o.id,'Simulasi: saya sudah scan & bayar','bg-[#A3D95B] text-[#111111] w-full')}`}<button data-a="closepay" class="w-full text-xs font-bold text-neutral-500">Tutup</button></div>`;
+if(!tr&&!rev&&window.qrcode){const q=qrcode(0,'M');q.addData('YUTITIP-PAY|'+o.invoice+'|'+o.amount);q.make();$('qr-box').innerHTML=q.createSvgTag(4,2);const s=$('qr-box').firstChild;if(s){s.setAttribute('width','100%');s.setAttribute('height','100%')}}}
+const closePay=()=>{const m=$('pay-modal');if(m)m.remove()};
+function setRole(r){ROLE=r;if(r==='ADMIN'){navigateView('admin-app')}else{quickDemoLogin(r);navigateView(r==='JASTIPER'?'jastiper-app':'shopper-app')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=b.dataset.i,o=get(i);
+if(a==='closepay')return closePay();
+if(a==='pay')return openPay(i);
+if(a==='paid'&&o&&o.status==='UNPAID'){o.status='LOCKED';o.note='';log(o,'Pembayaran QRIS diterima, dana dikunci escrow');closePay();toast('Dana dikunci di escrow. Menunggu jastiper menerima.')}
+else if(a==='cancel'&&o&&['UNPAID','LOCKED'].includes(o.status)){o.status='REFUNDED';log(o,'Dibatalkan pembeli');back(o);renderCatalog();toast('Pesanan dibatalkan, dana dikembalikan.')}
+else if(a==='accept'&&o&&o.status==='LOCKED'){o.status='ACCEPTED';o.by=me();log(o,'Diterima oleh '+o.by);toast('Pesanan diterima. Belanja lalu unggah struk kasir.')}
+else if(a==='hubin'&&o&&o.status==='IN_TRANSIT'){o.status='AT_HUB';log(o,'Barang tiba di hub Bandung');toast('Barang tiba di hub. Menunggu pembeli mengambil dengan kode pengambilan.')}
+else if(a==='qcok'&&o&&o.status==='QC_REVIEW'){o.status='IN_TRANSIT';log(o,'QC-3 lulus oleh admin');toast('QC-3 lulus. Barang dalam perjalanan.')}
+else if((a==='qcno'&&o&&o.status==='QC_REVIEW')||(a==='payno'&&o&&o.status==='PAY_REVIEW')){const r=($('rs-'+i)||{}).value,n=(($('rn-'+i)||{}).value||'').trim();if(!r||n.length<5)return toast('Pilih alasan dan tulis penjelasan (min. 5 huruf) agar pihak terkait tahu apa yang salah.');if(a==='qcno'){o.status='ACCEPTED';o.note='Struk ditolak admin: '+r+'. Penjelasan: '+n;log(o,'QC-3 ditolak: '+r);toast('Struk ditolak, penjelasan dikirim ke jastiper.')}else{o.status='UNPAID';o.deadline=Date.now()+15*60000;o.payProof='';o.note='Bukti transfer ditolak: '+r+'. Penjelasan: '+n;log(o,'Bukti transfer ditolak: '+r);toast('Bukti transfer ditolak, penjelasan dikirim ke pembeli.')}}
+else if(a==='payok'&&o&&o.status==='PAY_REVIEW'){o.status='LOCKED';o.note='';log(o,'Transfer diverifikasi Yutitip, dana dikunci escrow');toast('Pembayaran disetujui. Dana dikunci di escrow.')}
+else if(a==='pm'){const[x,k]=i.split('|'),p=get(x);if(p&&p.status==='UNPAID'){p.payMethod=k;save();openPay(x)}return}
+else if(a==='handover'&&o&&o.status==='AT_HUB'){const t=($('tok-'+i)||{}).value||'';if(t.trim()!==o.qr)return toast('Kode pengambilan tidak cocok. Minta pembeli menyebutkan kode yang benar.');o.status='DONE';DB.wallet+=o.itemPrice;log(o,'Serah terima valid, dana dicairkan ke jastiper');toast('Serah terima valid. '+idr(o.itemPrice)+' masuk saldo jastiper.')}
+else if(a==='offer'){const v=parseInt(($('of-'+i)||{}).value);const bt=DB.bounties.find(x=>x.id===i);if(!v||v<=0)return toast('Isi harga tawaran.');bt.offers.push({by:me(),price:v});toast('Tawaran terkirim ke pembeli.')}
+else if(a==='choose'){const[bi,k]=i.split('|'),bt=DB.bounties.find(x=>x.id===bi),f=bt&&bt.offers[+k];if(!f||bt.status!=='OPEN')return;bt.status='ORDERED';const p=f.price,fee=Math.round(p*.06),n=mk({title:bt.title+' (bounty)',route:bt.country+' → Bandung',itemPrice:p,amount:p+fee-10000,jastiper:f.by,bounty:bt.id});save();renderShopperOrders();return openPay(n.id)}
+else if(a==='slot'){const s=DB.slots.find(x=>x.id===i);pendingSlot=i;openBountyModal();if($('bounty-title'))$('bounty-title').placeholder='Barang untuk slot '+s.origin+' ('+s.date+')';return}
+else if(a==='closeslot'){const s=DB.slots.find(x=>x.id===i);if(s)s.open=false;toast('Slot ditutup.')}
+else return;refresh();if(a==='cancel'||a==='paid')renderCatalog()});
+document.addEventListener('change',e=>{const d=e.target.dataset||{},f=e.target.files&&e.target.files[0],id=d.up||d.pf,o=id&&get(id);if(!f||!o)return;shrink(f).then(u=>{if(d.pf){o.payProof=u;o.status='PAY_REVIEW';o.note='';log(o,'Bukti transfer diunggah pembeli');closePay();toast('Bukti transfer terkirim. Menunggu verifikasi tim Yutitip.')}else{o.receipt=u;o.status='QC_REVIEW';o.note='';log(o,'Struk kasir diunggah jastiper');toast('Struk terunggah, menunggu verifikasi admin QC-3.')}refresh()}).catch(()=>toast('Foto tidak bisa dibaca. Coba file lain.'))});
+confirmEscrowBooking=function(){const it=activeModalItem;if(!it)return;let h=null;if(it.category==='PROXY_TICKETING'){h={name:$('ticket-holder-name').value.trim(),id:$('ticket-holder-id').value.trim()};if(!h.name||!h.id)return toast('Wajib isi nama & NIK/Paspor pemegang tiket.')}
+const hub=$('modal-droppoint-hub').value.split(' (')[0],fee=Math.round(it.priceIdr*.06);it.remainingQuota=Math.max(0,it.remainingQuota-1);const o=mk({title:it.title,itemId:it.id,route:it.route.split('→')[0].trim()+' → '+hub,itemPrice:it.priceIdr,amount:it.priceIdr+fee-10000,jastiper:it.jastiper,holder:h,payMethod:/QRIS/.test($('modal-pay-method').value)?'QRIS':'TRANSFER'});closeCheckoutModal();renderCatalog();if(!currentUser)quickDemoLogin('SHOPPER');navigateView('shopper-app');openPay(o.id)};
+submitBountyRequest=function(){const t=$('bounty-title').value.trim();if(!t)return toast('Masukkan nama barang incaranmu terlebih dahulu.');DB.bounties.unshift({id:'b'+DB.seq++,title:t,country:($('bounty-country')||{}).value||'Luar negeri',budget:($('bounty-budget')||{}).value||'',status:'OPEN',offers:[],slotId:pendingSlot});pendingSlot=null;save();closeBountyModal();$('bounty-title').value='';toast('Bounty dipublikasikan. Jastiper bisa menawar, lihat di "Bounty saya".');if(!$('view-shopper-app').classList.contains('hidden'))renderShopperOrders()};
+saveNewFlightSlot=function(){const origin=$('new-flight-origin').value,date=$('new-flight-date').value;if(!date)return toast('Isi tanggal tiba.');DB.slots.unshift({id:'s'+DB.seq++,origin,date,by:me(),open:true});$('jastiper-active-route').textContent=origin+' ('+date+')';save();closeAddFlightModal();toast('Slot ditambahkan. Pembeli bisa menitip di slot ini.');renderJastiperTasks()};
+confirmJastiperPayout=function(){const rail=$('payout-rail-select').value;closePayoutModal();if(DB.wallet<=0)return toast('Saldo kosong. Dana cair setelah serah terima divalidasi.');const n=DB.wallet;DB.wallet=0;save();renderJastiperTasks();toast(idr(n)+' ditarik via '+rail+' (simulasi).')};
+advanceOrderQc=function(){};
+const _nv=navigateView;navigateView=function(v,r){if(v==='admin-app'){document.querySelectorAll('.app-view').forEach(x=>x.classList.add('hidden'));av.classList.remove('hidden');renderAdmin();window.scrollTo(0,0)}else _nv(v,r)};
+const _lo=logoutUser;logoutUser=function(){try{localStorage.removeItem('yutitip_user')}catch(_){}_lo()};
+DB.orders.forEach(o=>{if(!['REFUNDED','EXPIRED'].includes(o.status)){const it=CATALOG_DATA.find(i=>i.id===o.itemId);if(it)it.remainingQuota=Math.max(0,it.remainingQuota-1)}});renderCatalog();
+const bar2=document.createElement('div');bar2.className='fixed bottom-3 left-3 z-40 flex gap-1 bg-black/85 text-white text-[11px] font-bold rounded-full p-1 shadow-lg';bar2.innerHTML='<span class="px-2 py-1.5 opacity-60">Demo peran:</span>'+[['SHOPPER','Shopper'],['JASTIPER','Jastiper'],['ADMIN','Admin QC']].map(x=>`<button data-r="${x[0]}" class="px-2.5 py-1.5 rounded-full hover:bg-white/20">${x[1]}</button>`).join('')+'<button data-r="RESET" class="px-2.5 py-1.5 rounded-full hover:bg-red-500/60">Reset data</button>';
+document.body.appendChild(bar2);bar2.addEventListener('click',e=>{const r=e.target.dataset.r;if(!r)return;if(r==='RESET'){DB={orders:[],bounties:[],slots:[],wallet:0,seq:1};save();CATALOG_DATA.forEach(i=>i.remainingQuota=i.maxQuota>3?Math.min(i.maxQuota,i.remainingQuota+10):i.remainingQuota);location.reload();return}setRole(r)});
+setInterval(()=>{if(DB.orders.some(o=>o.status==='UNPAID'&&o.deadline<Date.now()))refresh()},15000);
+if(window.lucide)lucide.createIcons();
+})();
+</script>
+
+<script>
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+(function(){var dip=null,bar=document.querySelector('[data-r=RESET]'),b=document.createElement('button');b.hidden=true;b.className='px-2.5 py-1.5 rounded-full bg-[#A3D95B] text-black';b.textContent='Pasang app';if(bar)bar.parentElement.appendChild(b);
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e;b.hidden=false});b.onclick=function(){if(dip){dip.prompt();dip=null;b.hidden=true}};
+addEventListener('appinstalled',function(){b.hidden=true})})();
+</script>
+</body>
+</html>
